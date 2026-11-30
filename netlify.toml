@@ -4,9 +4,9 @@
 
 [build.environment]
   NODE_VERSION = "20"
-  # Render service URL + /api is added by the app. Change this if your Render
-  # URL is different (Render appends a suffix when the name is taken).
-  VITE_BACK_END_URL = "https://rangva-api.onrender.com"
+  # OpenShift Developer Sandbox backend (rm2 cluster). The app appends /api.
+  VITE_BACK_END_URL = "https://rangva-api-ibneali-dev.apps.rm2.thpm.p1.openshiftapps.com"
+  VITE_FRONTEND_URL = "https://rangva-store.netlify.app"
 
 # React Router: let the SPA handle client-side routes such as /track-order.
 [[redirects]]

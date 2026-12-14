@@ -10,15 +10,15 @@ const Stars = ({ rating = 0, count = 0 }) => {
   const full = Math.floor(rating);
   const half = rating - full >= 0.4;
   return (
-    <div className="flex items-center gap-1 text-[11px]">
-      <span className="flex items-center gap-[1px] text-gold">
+    <div className="rangva-card__stars">
+      <span className="rangva-card__star-row">
         {[1, 2, 3, 4, 5].map((i) => {
           if (i <= full) return <FaStar key={i} />;
           if (i === full + 1 && half) return <FaStarHalfAlt key={i} />;
-          return <FaRegStar key={i} className="text-[#d8cfc2]" />;
+          return <FaRegStar key={i} className="is-empty" />;
         })}
       </span>
-      <span className="text-muted">({count || 0})</span>
+      <span className="rangva-card__reviews">({count || 0})</span>
     </div>
   );
 };
@@ -30,7 +30,6 @@ const ProductCard = ({
   description,
   quantity,
   price,
-  discount,
   specialPrice,
   brand,
   department,
@@ -38,12 +37,14 @@ const ProductCard = ({
   variants = [],
   avgRating = 0,
   reviewCount = 0,
+  layout = "grid",
 }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const wishlistIds = useSelector((state) => state.wishlist?.ids || []);
   const isSaved = wishlistIds.includes(productId);
   const isAvailable = Number(quantity) > 0;
+  const isList = layout === "list";
 
   const off = price > 0 ? Math.round(((price - specialPrice) / price) * 100) : 0;
   const singleVariant = variants.length === 1 ? variants[0] : null;
@@ -74,49 +75,46 @@ const ProductCard = ({
   };
 
   return (
-    <div className="group bg-white border border-line rounded-2xl overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_22px_40px_-28px_rgba(28,26,23,0.55)]">
+    <article className={`rangva-card ${isList ? "rangva-card--list" : ""}`}>
       <div
-        className="relative aspect-[4/5] overflow-hidden cursor-pointer bg-sand"
+        className="rangva-card__media"
         onClick={() => navigate(`/products/${productId}`)}
       >
-        <img
-          src={image}
-          alt={productName}
-          loading="lazy"
-          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-        />
-        {off > 0 && (
-          <span className="absolute top-3 left-3 bg-terra text-white text-[9px] tracking-[0.14em] uppercase px-2.5 py-1 rounded-full">
-            -{off}%
-          </span>
-        )}
+        <img src={image} alt={productName} loading="lazy" className="rangva-card__img" />
+
+        {off > 0 && <span className="rangva-card__badge">-{off}%</span>}
+
         <button
           onClick={(e) => {
             e.stopPropagation();
             dispatch(toggleWishlist(productId, toast));
           }}
-          aria-label="Save to wishlist"
-          className="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/95 border border-line grid place-items-center text-ink hover:text-terra transition"
+          aria-label={isSaved ? "Remove from wishlist" : "Save to wishlist"}
+          aria-pressed={isSaved}
+          className={`rangva-card__heart ${isSaved ? "is-saved" : ""}`}
         >
-          {isSaved ? <FaHeart size={13} className="text-terra" /> : <FaRegHeart size={13} />}
+          {isSaved ? (
+            <FaHeart size={13} aria-hidden="true" />
+          ) : (
+            <FaRegHeart size={13} aria-hidden="true" />
+          )}
         </button>
+
         {!isAvailable && (
-          <div className="absolute inset-0 bg-white/60 grid place-items-center">
-            <span className="bg-ink text-white text-[10px] tracking-[0.16em] uppercase px-3 py-1.5 rounded-full">
-              Sold out
-            </span>
+          <div className="rangva-card__sold">
+            <span>Sold out</span>
           </div>
         )}
       </div>
 
-      <div className="p-4">
-        <div className="text-[9.5px] tracking-[0.18em] uppercase text-muted mb-1.5">
+      <div className="rangva-card__body">
+        <div className="rangva-card__meta">
           {department === "BEAUTY" ? "Beauty" : "Fashion"}
           {categoryName ? ` · ${categoryName}` : ""}
         </div>
 
         <h3
-          className="text-[14px] font-semibold leading-snug mb-1.5 cursor-pointer hover:text-terra transition-colors"
+          className="rangva-card__name"
           onClick={() => navigate(`/products/${productId}`)}
         >
           {truncateText(productName, 46)}
@@ -124,46 +122,39 @@ const ProductCard = ({
 
         <Stars rating={avgRating} count={reviewCount} />
 
-        <div className="flex flex-wrap gap-1.5 mt-2.5 mb-3 min-h-[22px]">
+        <div className="rangva-card__variants">
           {variants.slice(0, 5).map((v) => (
             <span
               key={v.variantId}
-              className={`text-[10px] border border-line px-2 py-[3px] rounded ${
-                Number(v.stock) > 0 ? "text-[#5c5349]" : "text-[#c6bfb6] line-through"
-              }`}
+              className={Number(v.stock) > 0 ? "" : "is-out"}
             >
               {v.label}
             </span>
           ))}
           {variants.length > 5 && (
-            <span className="text-[10px] text-muted px-1 py-[3px]">+{variants.length - 5}</span>
+            <span className="rangva-card__more">+{variants.length - 5}</span>
           )}
         </div>
 
-        <div className="flex items-end justify-between gap-2">
-          <div>
-            <div className="flex items-baseline gap-1.5">
-              <span className="text-[15px] font-bold text-ink">{formatPrice(specialPrice)}</span>
-              {off > 0 && (
-                <span className="text-[11px] text-[#b6ada2] line-through">{formatPrice(price)}</span>
-              )}
-            </div>
-            {brand && <div className="text-[10px] text-muted mt-0.5">{brand}</div>}
+        <div className="rangva-card__foot">
+          <div className="rangva-card__prices">
+            <span className="rangva-card__price">{formatPrice(specialPrice)}</span>
+            {off > 0 && (
+              <span className="rangva-card__was">{formatPrice(price)}</span>
+            )}
+            {brand && <span className="rangva-card__brand">{brand}</span>}
           </div>
+
           <button
             onClick={handleAdd}
             disabled={!isAvailable}
-            className={`px-3 py-2 rounded-lg border text-[10px] tracking-[0.12em] uppercase font-semibold transition ${
-              isAvailable
-                ? "border-ink text-ink hover:bg-ink hover:text-white"
-                : "border-line text-[#c6bfb6] cursor-not-allowed"
-            }`}
+            className="rangva-card__add"
           >
             {isAvailable ? (needsChoice ? "Select" : "Add") : "Sold out"}
           </button>
         </div>
       </div>
-    </div>
+    </article>
   );
 };
 

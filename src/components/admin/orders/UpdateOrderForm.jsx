@@ -1,99 +1,107 @@
-import Button from '@mui/material/Button';
-import FormControl from '@mui/material/FormControl'
-import FormHelperText from '@mui/material/FormHelperText';
-import InputLabel from '@mui/material/InputLabel'
-import MenuItem from '@mui/material/MenuItem';
-import Select from '@mui/material/Select'
-import React, { useState } from 'react'
-import Spinners from '../../shared/Spinners';
-import { useDispatch, useSelector } from 'react-redux';
-import { updateOrderStatusFromDashboard } from '../../../store/actions';
-import toast from 'react-hot-toast';
+import React, { useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import toast from "react-hot-toast";
+import { updateOrderStatusFromDashboard } from "../../../store/actions";
+import { isAdminConsole } from "../../../utils";
+import { selectClass, btnPrimary, btnSecondary } from "../ui/styles";
 
 const ORDER_STATUSES = [
-    "Pending",
-    "Processing",
-    "Shipped",
-    "Delivered",
-    "Cancelled",
-    "Accepted",
+  "PLACED",
+  "PENDING_PAYMENT",
+  "CONFIRMED",
+  "PROCESSING",
+  "PACKED",
+  "SHIPPED",
+  "OUT_FOR_DELIVERY",
+  "DELIVERED",
+  "CANCELLED",
+  "RETURN_REQUESTED",
+  "RETURNED",
+  "REFUND_PENDING",
+  "REFUNDED",
 ];
 
-const UpdateOrderForm = ({ setOpen, selectedId, selectedItem, loader, setLoader}) => {
-    const [orderStatus, setOrderStatus] = useState(selectedItem?.status || 'Accepted');
-    const [error, setError] = useState("");
-    const dispatch = useDispatch();
+const UpdateOrderForm = ({
+  setOpen,
+  selectedItem,
+  refreshQuery = "",
+}) => {
+  const dispatch = useDispatch();
+  const { user } = useSelector((state) => state.auth);
+  const isAdmin = isAdminConsole(user);
 
-    const { user } = useSelector((state) => state.auth);
-    const isAdmin = user && user?.roles?.includes("ROLE_ADMIN");
+  const [orderStatus, setOrderStatus] = useState(
+    selectedItem?.orderStatus || "Pending",
+  );
+  const [loader, setLoader] = useState(false);
 
-    const updateOrderStatus = (e) => {
-        e.preventDefault();
-        if (!orderStatus) {
-            setError("Order status is required");
-            return;
-        }
-        dispatch(updateOrderStatusFromDashboard(
-            selectedId,
-            orderStatus,
-            toast, 
-            setLoader,
-            isAdmin
-        ));
-    };
+  const submit = async (event) => {
+    event.preventDefault();
+    if (!orderStatus) return;
+
+    const ok = await dispatch(
+      updateOrderStatusFromDashboard(
+        selectedItem.orderId,
+        orderStatus,
+        toast,
+        setLoader,
+        isAdmin,
+        refreshQuery,
+      ),
+    );
+
+    if (ok) setOpen(false);
+  };
+
   return (
-    <div className='py-5 relative h-full'>
-        <form className='space-y-4' onSubmit={updateOrderStatus}>
-            <FormControl fullWidth variant='outlined' error={!!error}>
-                <InputLabel id="order-status-label">Orders Status</InputLabel>
-                <Select
-                    labelId='order-status-label'
-                    label='Order Status'
-                    value={orderStatus}
-                    onChange={(e) => {
-                        setOrderStatus(e.target.value);
-                        setError("");
-                    }}>
+    <form className="space-y-5 py-4" onSubmit={submit}>
+      <div>
+        <label className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
+          Order #{selectedItem?.orderId || "—"}
+        </label>
+        <p className="text-[12.5px] text-muted">
+          {selectedItem?.email} · Rs.{" "}
+          {new Intl.NumberFormat("en-PK").format(
+            Number(selectedItem?.totalAmount || 0),
+          )}
+        </p>
+      </div>
 
-                        {
-                        ORDER_STATUSES.map((status) => (
-                            <MenuItem key={status} value={status}>
-                                {status}
-                            </MenuItem>
-                        ))
-                    }
+      <div>
+        <label
+          htmlFor="order-status"
+          className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.08em] text-muted"
+        >
+          Order status
+        </label>
+        <select
+          id="order-status"
+          value={orderStatus}
+          onChange={(event) => setOrderStatus(event.target.value)}
+          className={selectClass}
+        >
+          {ORDER_STATUSES.map((status) => (
+            <option key={status} value={status}>
+              {status}
+            </option>
+          ))}
+        </select>
+      </div>
 
-                </Select>
+      <div className="flex items-center justify-end gap-2 border-t border-line pt-4">
+        <button
+          type="button"
+          onClick={() => setOpen(false)}
+          className={btnSecondary}
+        >
+          Cancel
+        </button>
+        <button type="submit" disabled={loader} className={btnPrimary}>
+          {loader ? "Updating..." : "Update status"}
+        </button>
+      </div>
+    </form>
+  );
+};
 
-                {error && <FormHelperText>{error}</FormHelperText>}
-            </FormControl>
-
-            <div className='flex w-full justify-between items-center absolute bottom-14'>
-                    <Button disabled={loader}
-                        onClick={() => setOpen(false)}
-                        variant='outlined'
-                        className='text-white py-[10px] px-4 text-sm font-medium'>
-                    Cancel
-                </Button>
-
-                <Button
-                    disabled={loader}
-                    type='submit'
-                    variant='contained'
-                    color='primary'
-                    className='bg-custom-blue text-white  py-[10px] px-4 text-sm font-medium'>
-                    {loader ? (
-                        <div className='flex gap-2 items-center'>
-                            <Spinners /> Loading...
-                        </div>
-                    ) : (
-                        "Update"
-                    )}
-                </Button>
-            </div>
-        </form>
-    </div>
-  )
-}
-
-export default UpdateOrderForm
+export default UpdateOrderForm;

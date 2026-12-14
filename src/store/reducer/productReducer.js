@@ -23,17 +23,11 @@ export const productReducer = (state = initialState, action) => {
             };
 
         case "FETCH_CATEGORIES":
+            // Categories share the store with products, but they must not
+            // overwrite the product pagination used by the product grid.
             return {
                 ...state,
                 categories: action.payload,
-                pagination: {
-                    ...state.pagination,
-                    pageNumber: action.pageNumber,
-                    pageSize: action.pageSize,
-                    totalElements: action.totalElements,
-                    totalPages: action.totalPages,
-                    lastPage: action.lastPage,
-                },
             };
 
         case "SET_PRODUCT_DETAIL":

@@ -12,5 +12,31 @@
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
+    <script>
+      // Netlify injects a "Powered by Netlify" badge iframe into the host page.
+      // The storefront owns its UI, so drop that third-party chrome as soon as
+      // it appears instead of letting it overlap the page corners.
+      (function () {
+        var drop = function (node) {
+          if (!node || node.nodeType !== 1) return;
+          if (node.id === "nl-badge-frame") {
+            node.remove();
+            return;
+          }
+          var nested = node.querySelector && node.querySelector("#nl-badge-frame");
+          if (nested) nested.remove();
+        };
+        var start = function () {
+          drop(document.body);
+          new MutationObserver(function (records) {
+            records.forEach(function (record) {
+              Array.prototype.forEach.call(record.addedNodes, drop);
+            });
+          }).observe(document.body, { childList: true });
+        };
+        if (document.body) start();
+        else document.addEventListener("DOMContentLoaded", start, { once: true });
+      })();
+    </script>
   </body>
 </html>

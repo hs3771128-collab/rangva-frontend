@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Great+Vibes&family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500&display=swap');
 
 @import "tailwindcss";
 
@@ -15,13 +15,28 @@
   --color-line: #e6dcd0;
   --color-muted: #8b8175;
 
+  /* Cream + dark green + champagne gold storefront palette */
+  --color-cream: #faf5ed;
+  --color-forest: #17351f;
+  --color-forest-deep: #102616;
+  --color-forest-ink: #102a18;
+  --color-champagne: #c6a052;
+  --color-champagne-deep: #9a772f;
+  --color-antique: #a98236;
+  --color-champagne-canvas: #f5e9d7;
+  --color-stone: #201c17;
+  --color-stone-muted: #777166;
+  --color-panel: #fffdf8;
+  --color-warmline: #e8dfd2;
+
   /* Legacy aliases so older components pick up the new brand */
   --color-custom-blue: #c05b45;
   --color-banner-color1: #f1e9df;
   --color-banner-color2: #f6e4e1;
   --color-banner-color3: #e7ede2;
 
-  --font-display: Fraunces, Georgia, serif;
+  --font-display: "Playfair Display", Fraunces, Georgia, serif;
+  --font-script: "Great Vibes", "Segoe Script", cursive;
   --font-sans: Inter, system-ui, sans-serif;
   --font-montserrat: Inter, system-ui, sans-serif;
 
@@ -52,8 +67,8 @@
   }
 
   body {
-    background-color: #fbf7f2;
-    color: #1c1a17;
+    background-color: #faf5ed;
+    color: #201c17;
     font-family: Inter, system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
   }
@@ -61,7 +76,7 @@
   h1,
   h2,
   h3 {
-    font-family: Fraunces, Georgia, serif;
+    font-family: var(--font-display);
     letter-spacing: -0.01em;
   }
 }
@@ -78,4 +93,1954 @@
   max-width: 1240px;
   margin-left: auto;
   margin-right: auto;
+}
+
+/* ── Announcement ticker ─────────────────────────────────────────────
+   Seamless CSS marquee: the track holds two identical groups and slides
+   by exactly -50%, so the loop has no gap or jump. Pure CSS, no timers. */
+.rangva-ticker {
+  position: relative;
+  height: 34px;
+  overflow: hidden;
+  background-color: #102a18;
+  border-bottom: 1px solid rgba(198, 160, 82, 0.45);
+  color: #f7efdf;
+}
+
+.rangva-ticker__bar {
+  display: flex;
+  align-items: center;
+  height: 100%;
+}
+
+.rangva-ticker__viewport {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 44px, #000 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 44px, #000 100%);
+}
+
+.rangva-ticker__track {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  width: max-content;
+  animation: rangva-ticker-scroll var(--rangva-ticker-duration, 55s) linear infinite;
+  will-change: transform;
+}
+
+/* Pause on hover (desktop) and while anything inside has focus. */
+.rangva-ticker:hover .rangva-ticker__track,
+.rangva-ticker:focus-within .rangva-ticker__track {
+  animation-play-state: paused;
+}
+
+.rangva-ticker__group {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rangva-ticker__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding-right: 0.95rem;
+  white-space: nowrap;
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.rangva-ticker__icon {
+  color: #c6a052;
+  font-size: 10px;
+  flex-shrink: 0;
+}
+
+.rangva-ticker__sep {
+  color: #c6a052;
+  font-size: 8px;
+  line-height: 1;
+  margin-left: 0.55rem;
+  opacity: 0.75;
+}
+
+/* Pinned social block on the right (reference announcement bar). */
+.rangva-ticker__follow {
+  display: none;
+  align-items: center;
+  gap: 0.5rem;
+  height: 100%;
+  padding: 0 1.15rem 0 1.35rem;
+  background-color: #102a18;
+  box-shadow: -18px 0 18px -6px #102a18;
+  position: relative;
+  z-index: 3;
+  flex-shrink: 0;
+}
+
+.rangva-ticker__follow-label {
+  margin-right: 0.15rem;
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(247, 239, 223, 0.7);
+}
+
+.rangva-ticker__social {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  color: #c6a052;
+  font-size: 11px;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.rangva-ticker__social:hover,
+.rangva-ticker__social:focus-visible {
+  border-color: rgba(198, 160, 82, 0.55);
+  background-color: rgba(198, 160, 82, 0.12);
+  color: #e3c78d;
+}
+
+.rangva-ticker__social.is-disabled {
+  cursor: default;
+}
+
+.rangva-ticker__wave {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 6px;
+  z-index: 4;
+  opacity: 0.9;
+  pointer-events: none;
+}
+
+.rangva-ticker__wave svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+@keyframes rangva-ticker-scroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@media (min-width: 640px) {
+  .rangva-ticker {
+    height: 38px;
+  }
+
+  .rangva-ticker__item {
+    gap: 0.65rem;
+    padding-right: 1.1rem;
+    font-size: 10.5px;
+  }
+
+  .rangva-ticker__icon {
+    font-size: 11px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .rangva-ticker__follow {
+    display: flex;
+  }
+}
+
+/* Accessibility: no motion, but the announcements stay readable by scrolling. */
+@media (prefers-reduced-motion: reduce) {
+  .rangva-ticker__track {
+    animation: none;
+    transform: none;
+  }
+
+  .rangva-ticker__viewport {
+    overflow-x: auto;
+    -webkit-mask-image: none;
+    mask-image: none;
+    scrollbar-width: none;
+  }
+
+  .rangva-ticker__viewport::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Hide the duplicate group so the content is not shown twice. */
+  .rangva-ticker__group:nth-child(2) {
+    display: none;
+  }
+}
+
+/* ── Header ─────────────────────────────────────────────────────────── */
+.rangva-header {
+  background-color: #fbf4e9;
+  border-bottom: 1px solid rgba(198, 160, 82, 0.22);
+  box-shadow: 0 1px 0 rgba(198, 160, 82, 0.16);
+}
+
+.rangva-nav-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: #3f3a33;
+  text-decoration: none;
+  transition: color 0.22s ease;
+}
+
+.rangva-nav-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 4px;
+  height: 1.5px;
+  background-color: #c9a45c;
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 0.26s ease;
+}
+
+.rangva-nav-link:hover,
+.rangva-nav-link:focus-visible {
+  color: #17351f;
+}
+
+.rangva-nav-link:hover::after,
+.rangva-nav-link:focus-visible::after,
+.rangva-nav-link.is-active::after {
+  transform: scaleX(1);
+}
+
+.rangva-nav-link.is-active {
+  color: #17351f;
+  font-weight: 600;
+}
+
+.rangva-search {
+  align-items: center;
+  gap: 0.5rem;
+  height: 42px;
+  padding: 0 1rem;
+  border: 1px solid #e8dfd2;
+  border-radius: 999px;
+  background-color: #fffdf8;
+  box-shadow: 0 8px 22px -18px rgba(23, 53, 31, 0.55);
+  transition: border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.rangva-search:focus-within {
+  border-color: #c9a45c;
+  box-shadow:
+    0 0 0 3px rgba(201, 164, 92, 0.2),
+    0 10px 24px -18px rgba(23, 53, 31, 0.6);
+}
+
+.rangva-icon-btn {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  border: 1px solid #e8dfd2;
+  border-radius: 999px;
+  background-color: #fffdf8;
+  color: #17351f;
+  transition:
+    border-color 0.22s ease,
+    background-color 0.22s ease,
+    transform 0.22s ease,
+    box-shadow 0.22s ease;
+}
+
+.rangva-icon-btn:hover,
+.rangva-icon-btn:focus-visible {
+  border-color: #c9a45c;
+  background-color: #ffffff;
+  transform: translateY(-1px);
+  box-shadow: 0 10px 20px -14px rgba(23, 53, 31, 0.55);
+}
+
+.rangva-icon-btn__badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  display: grid;
+  place-items: center;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border: 1px solid #c9a45c;
+  border-radius: 999px;
+  background-color: #17351f;
+  color: #faf5ed;
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.rangva-login-btn {
+  align-items: center;
+  gap: 0.45rem;
+  height: 38px;
+  padding: 0 1.1rem;
+  border: 1px solid #102a18;
+  border-radius: 999px;
+  background-color: #102a18;
+  color: #faf5ed;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: background-color 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.rangva-login-btn:hover,
+.rangva-login-btn:focus-visible {
+  background-color: #102616;
+  border-color: #c9a45c;
+  box-shadow: 0 0 0 3px rgba(201, 164, 92, 0.22);
+}
+
+
+/* ── Footer — premium black & gold ───────────────────────────────────
+   Dark charcoal panel with gold accents, line-art corner flourishes,
+   thin column separators and a soft wave above the copyright bar. */
+.rangva-footer {
+  --footer-bg: #11100e;
+  --footer-gold: #d6ad59;
+  --footer-text: #f8f4ec;
+  --footer-muted: #b7aa96;
+  --footer-line: rgba(214, 173, 89, 0.35);
+
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  margin-top: 3.5rem;
+  color: var(--footer-muted);
+  background-color: var(--footer-bg);
+  /* Subtle woven texture: two barely visible hairline gradients. */
+  background-image:
+    repeating-linear-gradient(
+      45deg,
+      rgba(214, 173, 89, 0.028) 0px,
+      rgba(214, 173, 89, 0.028) 1px,
+      transparent 1px,
+      transparent 7px
+    ),
+    radial-gradient(
+      120% 90% at 50% 0%,
+      rgba(214, 173, 89, 0.07) 0%,
+      transparent 62%
+    );
+  font-family: var(--font-sans);
+}
+
+.rangva-footer__inner {
+  position: relative;
+  z-index: 2;
+  padding-top: 3.5rem;
+  padding-bottom: 2.75rem;
+  padding-inline: 1.25rem;
+}
+
+.rangva-footer__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2.5rem;
+}
+
+/* ── Brand column ─────────────────────────────────────────────────── */
+.rangva-footer__logo {
+  display: inline-block;
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  line-height: 1;
+  letter-spacing: 0.22em;
+  color: var(--footer-gold);
+  text-decoration: none;
+  transition: color 0.25s ease, text-shadow 0.25s ease;
+}
+
+.rangva-footer__logo:hover {
+  color: #e8c67e;
+  text-shadow: 0 0 18px rgba(214, 173, 89, 0.35);
+}
+
+.rangva-footer__tagline {
+  margin-top: 0.5rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
+  color: var(--footer-gold);
+  opacity: 0.75;
+}
+
+.rangva-footer__desc {
+  margin-top: 1rem;
+  max-width: 19rem;
+  font-size: 0.8125rem;
+  line-height: 1.75;
+  color: var(--footer-muted);
+}
+
+.rangva-footer__services {
+  margin: 1.35rem 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.rangva-footer__service {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  color: var(--footer-text);
+}
+
+.rangva-footer__service-icon {
+  display: grid;
+  place-items: center;
+  width: 1.65rem;
+  height: 1.65rem;
+  flex-shrink: 0;
+  border: 1px solid rgba(214, 173, 89, 0.45);
+  border-radius: 999px;
+  color: var(--footer-gold);
+  font-size: 0.65rem;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.rangva-footer__service:hover .rangva-footer__service-icon {
+  background-color: rgba(214, 173, 89, 0.14);
+}
+
+/* ── Link columns ─────────────────────────────────────────────────── */
+.rangva-footer__heading {
+  margin: 0 0 1.1rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--footer-gold);
+}
+
+.rangva-footer__links,
+.rangva-footer__contact-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rangva-footer__links {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.rangva-footer__link {
+  position: relative;
+  display: inline-block;
+  padding-bottom: 2px;
+  font-size: 0.8125rem;
+  letter-spacing: 0.02em;
+  color: var(--footer-muted);
+  text-decoration: none;
+  transition: color 0.22s ease;
+}
+
+/* Gold underline that grows in from the left on hover. */
+.rangva-footer__link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 1px;
+  background-color: var(--footer-gold);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.28s ease;
+}
+
+.rangva-footer__link:hover,
+.rangva-footer__link:focus-visible {
+  color: var(--footer-text);
+}
+
+.rangva-footer__link:hover::after,
+.rangva-footer__link:focus-visible::after {
+  transform: scaleX(1);
+}
+
+/* ── Contact column ───────────────────────────────────────────────── */
+.rangva-footer__contact-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.rangva-footer__contact-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--footer-muted);
+}
+
+.rangva-footer__contact-icon {
+  flex-shrink: 0;
+  margin-top: 0.2rem;
+  font-size: 0.7rem;
+  color: var(--footer-gold);
+}
+
+.rangva-footer__contact-link {
+  color: var(--footer-muted);
+  text-decoration: none;
+  transition: color 0.22s ease;
+}
+
+.rangva-footer__contact-link:hover,
+.rangva-footer__contact-link:focus-visible {
+  color: var(--footer-gold);
+}
+
+/* ── Social icons ─────────────────────────────────────────────────── */
+.rangva-footer__social {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-top: 1.4rem;
+}
+
+.rangva-footer__social-link {
+  display: grid;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  border: 1px solid rgba(214, 173, 89, 0.4);
+  border-radius: 999px;
+  color: var(--footer-gold);
+  font-size: 0.78rem;
+  text-decoration: none;
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease,
+    border-color 0.25s ease,
+    transform 0.25s ease;
+}
+
+.rangva-footer__social-link:hover,
+.rangva-footer__social-link:focus-visible {
+  background-color: var(--footer-gold);
+  border-color: var(--footer-gold);
+  color: #11100e;
+  transform: translateY(-2px);
+}
+
+.rangva-footer__social-link.is-disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.rangva-footer__social-link.is-disabled:hover {
+  background-color: rgba(214, 173, 89, 0.12);
+  border-color: rgba(214, 173, 89, 0.4);
+  color: var(--footer-gold);
+  transform: none;
+}
+
+/* ── Decorative flourishes & wave ─────────────────────────────────── */
+.rangva-footer__flourish {
+  position: absolute;
+  z-index: 1;
+  width: 220px;
+  height: 220px;
+  color: var(--footer-gold);
+  opacity: 0.16;
+  pointer-events: none;
+}
+
+.rangva-footer__flourish--left {
+  top: -30px;
+  left: -50px;
+}
+
+.rangva-footer__flourish--right {
+  top: -30px;
+  right: -50px;
+  transform: scaleX(-1);
+}
+
+.rangva-footer__wave {
+  position: relative;
+  z-index: 2;
+  height: 46px;
+  margin-top: -0.5rem;
+  opacity: 0.9;
+  pointer-events: none;
+}
+
+.rangva-footer__wave svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ── Bottom bar ───────────────────────────────────────────────────── */
+.rangva-footer__bottom {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1.15rem 1.25rem 1.5rem;
+  border-top: 1px solid var(--footer-line);
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  text-align: center;
+  color: rgba(183, 170, 150, 0.85);
+}
+
+.rangva-footer__heart {
+  color: var(--footer-gold);
+  margin-inline: 0.15rem;
+}
+
+.rangva-footer__dot {
+  margin-inline: 0.45rem;
+  color: var(--footer-gold);
+}
+
+/* ── Back to top ──────────────────────────────────────────────────── */
+.rangva-footer__top {
+  position: fixed;
+  right: 1.1rem;
+  bottom: 1.1rem;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border: 1px solid rgba(214, 173, 89, 0.6);
+  border-radius: 999px;
+  background-color: var(--footer-gold);
+  color: #11100e;
+  font-size: 0.8rem;
+  cursor: pointer;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+  transition:
+    background-color 0.25s ease,
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+  animation: rangva-footer-top-in 0.28s ease both;
+}
+
+.rangva-footer__top:hover,
+.rangva-footer__top:focus-visible {
+  background-color: #e8c67e;
+  transform: translateY(-3px);
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.45);
+}
+
+@keyframes rangva-footer-top-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ── Responsive: tablet (2 cols) and desktop (4 cols) ─────────────── */
+@media (min-width: 640px) {
+  .rangva-footer__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.75rem 2.25rem;
+  }
+
+  .rangva-footer__brand {
+    grid-column: 1 / -1;
+  }
+
+  .rangva-footer__flourish {
+    width: 260px;
+    height: 260px;
+  }
+
+  .rangva-footer__bottom {
+    flex-direction: row;
+    justify-content: space-between;
+    text-align: left;
+  }
+}
+
+@media (min-width: 1024px) {
+  .rangva-footer__inner {
+    padding-top: 4.25rem;
+    padding-bottom: 3.25rem;
+  }
+
+  .rangva-footer__grid {
+    grid-template-columns: 1.35fr 0.8fr 0.9fr 1.15fr;
+    gap: 0;
+  }
+
+  .rangva-footer__brand {
+    grid-column: auto;
+    padding-right: 2.5rem;
+  }
+
+  /* Thin gold separators between columns. */
+  .rangva-footer__col {
+    padding-inline: 2.1rem;
+    border-left: 1px solid var(--footer-line);
+  }
+
+  .rangva-footer__contact {
+    padding-right: 0;
+  }
+
+  .rangva-footer__flourish {
+    width: 300px;
+    height: 300px;
+    opacity: 0.18;
+  }
+
+  .rangva-footer__flourish--left {
+    left: -40px;
+  }
+
+  .rangva-footer__flourish--right {
+    right: -40px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rangva-footer__top {
+    animation: none;
+    transition: background-color 0.2s ease;
+  }
+
+  .rangva-footer__link::after,
+  .rangva-footer__social-link,
+  .rangva-footer__top:hover {
+    transition: none;
+    transform: none;
+  }
+}
+
+/* ══ Luxury discovery canvas (all-products redesign) ═════════════════ */
+
+.rangva-container--wide {
+  max-width: 1400px;
+}
+
+.rangva-discovery {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding-bottom: 4rem;
+  background-color: #f5e9d7;
+  background-image:
+    radial-gradient(1200px 620px at 82% -12%, rgba(201, 164, 92, 0.34), transparent 62%),
+    radial-gradient(900px 540px at 4% -8%, rgba(201, 164, 92, 0.22), transparent 66%),
+    radial-gradient(900px 700px at 50% 118%, rgba(255, 252, 246, 0.7), transparent 70%),
+    linear-gradient(178deg, #fbf4e9 0%, #f8eede 32%, #f4e6d2 68%, #f7edde 100%);
+}
+
+/* Fine paper grain so the champagne surface never looks flat. */
+.rangva-discovery::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
+  mix-blend-mode: multiply;
+}
+
+.rangva-discovery__inner {
+  position: relative;
+  z-index: 2;
+  padding-top: 0.5rem;
+}
+
+/* ── Botanical gold line art ───────────────────────────────────────── */
+.rangva-botanical {
+  position: absolute;
+  z-index: 1;
+  color: #a98236;
+  opacity: 0.42;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 64%, transparent 97%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 64%, transparent 97%);
+}
+
+.rangva-botanical--left {
+  left: -46px;
+  top: 118px;
+  width: 290px;
+  transform: rotate(-4deg);
+}
+
+.rangva-botanical--right {
+  right: -72px;
+  top: 26px;
+  width: 360px;
+  transform: scaleX(-1) rotate(-2deg);
+  opacity: 0.36;
+}
+
+/* ── Hero ─────────────────────────────────────────────────────────── */
+.rangva-hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.92fr);
+  gap: 1.5rem;
+  min-height: 336px;
+  padding-top: 2.4rem;
+}
+
+.rangva-hero__copy {
+  position: relative;
+  z-index: 4;
+  max-width: 660px;
+}
+
+.rangva-hero__breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+}
+
+.rangva-hero__breadcrumb a {
+  color: #9a7c37;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.rangva-hero__breadcrumb a:hover {
+  color: #6f571f;
+}
+
+.rangva-hero__crumb-current {
+  color: #6f571f;
+}
+
+.rangva-hero__crumb-sep {
+  color: #b39149;
+  font-size: 10px;
+}
+
+.rangva-hero__title {
+  margin-top: 1.15rem;
+  font-size: clamp(2.9rem, 4.7vw, 4.35rem);
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.018em;
+  color: #171713;
+}
+
+.rangva-hero__subtitle {
+  margin-top: 0.8rem;
+  max-width: 34rem;
+  font-size: clamp(0.95rem, 1.2vw, 1.13rem);
+  line-height: 1.6;
+  color: #6b6457;
+}
+
+.rangva-hero__rule {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin-top: 1.7rem;
+}
+
+.rangva-hero__rule span:first-child {
+  width: 54px;
+  height: 1px;
+  background: linear-gradient(90deg, #c6a052, rgba(198, 160, 82, 0.15));
+}
+
+.rangva-hero__rule span:last-child {
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: #b08a3e;
+}
+
+.rangva-hero__stage {
+  position: relative;
+  z-index: 1;
+  min-height: 330px;
+}
+
+@media (min-width: 1024px) {
+  .rangva-hero {
+    min-height: 640px;
+    padding-bottom: 0.5rem;
+  }
+
+  .rangva-hero__stage {
+    min-height: 614px;
+  }
+}
+
+/* Gold arches peeking around the campaign portrait. */
+.rangva-hero__arc {
+  position: absolute;
+  border: 1px solid rgba(169, 130, 54, 0.68);
+  border-bottom-width: 0;
+  border-radius: 50% 50% 0 0 / 46% 46% 0 0;
+  pointer-events: none;
+}
+
+.rangva-hero__arc--outer {
+  top: -58px;
+  right: -34px;
+  width: 566px;
+  height: 636px;
+  transform: rotate(2deg);
+  opacity: 0.75;
+}
+
+.rangva-hero__arc--inner {
+  top: -34px;
+  right: -12px;
+  width: 522px;
+  height: 592px;
+  border-color: rgba(198, 160, 82, 0.5);
+}
+
+.rangva-hero__photo {
+  position: absolute;
+  top: -16px;
+  right: -26px;
+  width: min(474px, 100%);
+  height: 586px;
+  overflow: hidden;
+  border: 1px solid rgba(198, 160, 82, 0.35);
+  border-radius: 50% 50% 24px 24px / 42% 42% 10px 10px;
+  background-color: #efe1cd;
+  box-shadow: 0 48px 90px -60px rgba(84, 58, 20, 0.6);
+}
+
+.rangva-hero__photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 58% 30%;
+  filter: saturate(0.92) sepia(0.12) contrast(1.02) brightness(1.03);
+  transform: scale(1.02);
+}
+
+/* Cream gradients blend the portrait into the champagne canvas. */
+.rangva-hero__photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(249, 240, 226, 0.92) 0%, rgba(249, 240, 226, 0.55) 9%, rgba(249, 240, 226, 0) 32%),
+    linear-gradient(0deg, rgba(245, 233, 215, 0.95) 0%, rgba(245, 233, 215, 0.55) 12%, rgba(245, 233, 215, 0) 34%),
+    linear-gradient(180deg, rgba(251, 244, 233, 0.45) 0%, rgba(251, 244, 233, 0) 16%);
+}
+
+.rangva-hero__script {
+  position: absolute;
+  left: -150px;
+  top: 62px;
+  z-index: 5;
+  width: max-content;
+  transform: rotate(-3deg);
+  pointer-events: none;
+}
+
+.rangva-hero__script-text {
+  display: inline-block;
+  white-space: nowrap;
+  font-family: var(--font-script);
+  font-size: clamp(2.7rem, 3.9vw, 3.7rem);
+  line-height: 1;
+  background: linear-gradient(100deg, #a98236 0%, #d3ae63 34%, #b98f3f 62%, #a98236 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.45));
+}
+
+.rangva-swoosh {
+  display: block;
+  width: 250px;
+  height: auto;
+  margin: 0.15rem 0 0 0.9rem;
+}
+
+/* ── Glass filter panel ───────────────────────────────────────────── */
+.rangva-filter {
+  position: relative;
+  z-index: 3;
+  margin-top: 0.75rem;
+  padding: 1.15rem;
+  border: 1px solid rgba(198, 160, 82, 0.42);
+  border-radius: 22px;
+  background: linear-gradient(180deg, rgba(255, 252, 246, 0.9) 0%, rgba(251, 241, 226, 0.82) 100%);
+  -webkit-backdrop-filter: blur(18px) saturate(130%);
+  backdrop-filter: blur(18px) saturate(130%);
+  box-shadow:
+    0 34px 70px -46px rgba(70, 48, 18, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+.rangva-filter__top {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.rangva-filter__search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1 1 34%;
+  min-width: 0;
+}
+
+.rangva-filter__search-icon {
+  position: absolute;
+  left: 1rem;
+  color: #94805a;
+  pointer-events: none;
+}
+
+.rangva-filter__search-input {
+  width: 100%;
+  height: 46px;
+  padding: 0 1rem 0 2.6rem;
+  border: 1px solid rgba(198, 160, 82, 0.34);
+  border-radius: 999px;
+  background-color: #fffdf8;
+  color: #201c17;
+  font-size: 13.5px;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.rangva-filter__search-input::placeholder {
+  color: #a49b8d;
+}
+
+.rangva-filter__search-input:focus {
+  border-color: #c6a052;
+  background-color: #ffffff;
+  box-shadow: 0 0 0 3px rgba(198, 160, 82, 0.18);
+}
+
+.rangva-seg {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+  padding: 4px;
+  border: 1px solid rgba(198, 160, 82, 0.34);
+  border-radius: 999px;
+  background: rgba(255, 253, 248, 0.7);
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.rangva-seg::-webkit-scrollbar {
+  display: none;
+}
+
+.rangva-seg__btn {
+  height: 38px;
+  padding: 0 1.1rem;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #7c7365;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.rangva-seg__btn:hover {
+  color: #17351f;
+}
+
+.rangva-seg__btn.is-active {
+  background-color: #17351f;
+  color: #fbf4e9;
+  box-shadow: 0 6px 14px -8px rgba(16, 42, 24, 0.8);
+}
+
+.rangva-select {
+  position: relative;
+  min-width: 0;
+}
+
+.rangva-select select {
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.rangva-select::after {
+  content: "";
+  position: absolute;
+  right: 1rem;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  border-right: 1.5px solid #8c7a55;
+  border-bottom: 1.5px solid #8c7a55;
+  transform: translateY(-70%) rotate(45deg);
+  pointer-events: none;
+}
+
+.rangva-field {
+  width: 100%;
+  height: 46px;
+  padding: 0 2.5rem 0 1rem;
+  border: 1px solid rgba(198, 160, 82, 0.34);
+  border-radius: 12px;
+  background-color: #fffdf8;
+  color: #201c17;
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.rangva-field:hover {
+  border-color: rgba(169, 130, 54, 0.55);
+}
+
+.rangva-field:focus {
+  border-color: #c6a052;
+  box-shadow: 0 0 0 3px rgba(198, 160, 82, 0.18);
+}
+
+.rangva-clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  height: 46px;
+  padding: 0 1.35rem;
+  flex-shrink: 0;
+  border: 1px solid rgba(198, 160, 82, 0.45);
+  border-radius: 999px;
+  background-color: #fffdf8;
+  color: #3f3a33;
+  font-size: 12px;
+  font-weight: 500;
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.rangva-clear:hover {
+  border-color: #c6a052;
+  background-color: #ffffff;
+  color: #17351f;
+}
+
+.rangva-clear__count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background-color: #17351f;
+  color: #fbf4e9;
+  font-size: 9.5px;
+}
+
+.rangva-filter__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.85rem;
+  margin-top: 1rem;
+}
+
+.rangva-field-label {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-bottom: 0.45rem;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #8a8172;
+}
+
+.rangva-field-label svg {
+  color: #b08a3e;
+  font-size: 11px;
+}
+
+.rangva-filter__sizes {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.rangva-field-label--size {
+  margin-bottom: 0;
+  flex-shrink: 0;
+}
+
+.rangva-size-pills {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  row-gap: 0.4rem;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  scrollbar-width: none;
+}
+
+.rangva-size-pills::-webkit-scrollbar {
+  display: none;
+}
+
+.rangva-pill {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  min-width: 38px;
+  height: 38px;
+  padding: 0 0.8rem;
+  border: 1px solid rgba(198, 160, 82, 0.4);
+  border-radius: 999px;
+  background-color: #fffdf8;
+  color: #4a433a;
+  font-size: 11.5px;
+  font-weight: 500;
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.rangva-pill:hover {
+  border-color: #c6a052;
+  color: #17351f;
+}
+
+.rangva-pill.is-active {
+  background-color: #17351f;
+  border-color: #17351f;
+  color: #fbf4e9;
+  box-shadow: 0 0 0 2px rgba(198, 160, 82, 0.45);
+}
+
+/* ── Results header ───────────────────────────────────────────────── */
+.rangva-results {
+  margin-top: 1.6rem;
+}
+
+.rangva-results__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.15rem;
+}
+
+.rangva-results__count {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  font-size: 13.5px;
+  color: #3a352c;
+}
+
+.rangva-results__count strong {
+  font-weight: 600;
+  color: #171713;
+}
+
+.rangva-results__line {
+  width: clamp(56px, 10vw, 140px);
+  height: 1px;
+  background: linear-gradient(90deg, rgba(169, 130, 54, 0.8), rgba(169, 130, 54, 0));
+}
+
+.rangva-results__page {
+  display: none;
+  font-size: 11.5px;
+  color: #8a8172;
+}
+
+.rangva-view-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border: 1px solid rgba(198, 160, 82, 0.42);
+  border-radius: 999px;
+  background: rgba(255, 253, 248, 0.8);
+  box-shadow: 0 10px 24px -20px rgba(70, 48, 18, 0.6);
+}
+
+.rangva-view-toggle button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  width: auto;
+  height: 32px;
+  padding: 0 1rem;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #6f6759;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.rangva-view-toggle button:hover {
+  color: #17351f;
+}
+
+.rangva-view-toggle button.is-active {
+  background-color: #17351f;
+  color: #fbf4e9;
+}
+
+/* ── Product grid and cards ───────────────────────────────────────── */
+.rangva-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem 0.85rem;
+}
+
+.rangva-grid--list {
+  grid-template-columns: 1fr;
+  gap: 0.85rem;
+}
+
+.rangva-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.rangva-card__media {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 4 / 5;
+  border-radius: 16px;
+  background-color: #efe4d3;
+  box-shadow: 0 22px 44px -36px rgba(84, 58, 20, 0.55);
+  cursor: pointer;
+}
+
+.rangva-card__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+
+.rangva-card:hover .rangva-card__img {
+  transform: scale(1.05);
+}
+
+.rangva-card__badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #c9a45c 0%, #a98236 100%);
+  color: #fffdf6;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  box-shadow: 0 8px 16px -10px rgba(120, 84, 18, 0.8);
+}
+
+.rangva-card__heart {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  background: rgba(255, 253, 249, 0.96);
+  color: #3f3a33;
+  box-shadow: 0 10px 22px -14px rgba(60, 40, 10, 0.65);
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.rangva-card__heart:hover {
+  color: #a98236;
+  transform: translateY(-1px);
+}
+
+.rangva-card__heart.is-saved {
+  color: #b3362b;
+}
+
+.rangva-card__sold {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 253, 249, 0.55);
+}
+
+.rangva-card__sold span {
+  padding: 6px 14px;
+  border-radius: 999px;
+  background-color: #17351f;
+  color: #fbf4e9;
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.rangva-card__body {
+  padding: 0.8rem 0.15rem 1.35rem;
+}
+
+.rangva-card__meta {
+  font-size: 8.5px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #968c7b;
+}
+
+.rangva-card__name {
+  margin-top: 0.35rem;
+  font-family: var(--font-display);
+  font-size: 1.03rem;
+  font-weight: 500;
+  line-height: 1.28;
+  color: #221f1a;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.rangva-card__name:hover {
+  color: #17351f;
+}
+
+.rangva-card__stars {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.35rem;
+  font-size: 10.5px;
+}
+
+.rangva-card__star-row {
+  display: inline-flex;
+  gap: 1px;
+  color: #b08a3e;
+}
+
+.rangva-card__star-row .is-empty {
+  color: #d9cdb9;
+}
+
+.rangva-card__reviews {
+  color: #9a9285;
+}
+
+.rangva-card__variants {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin-top: 0.55rem;
+  min-height: 20px;
+}
+
+.rangva-card__variants span {
+  padding: 2px 7px;
+  border: 1px solid rgba(198, 160, 82, 0.32);
+  border-radius: 6px;
+  font-size: 9.5px;
+  color: #6a6152;
+}
+
+.rangva-card__variants span.is-out {
+  color: #b9b0a2;
+  text-decoration: line-through;
+}
+
+.rangva-card__variants .rangva-card__more {
+  border: 0;
+  color: #968c7b;
+}
+
+.rangva-card__foot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+}
+
+.rangva-card__prices {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.45rem;
+}
+
+.rangva-card__price {
+  font-size: 15px;
+  font-weight: 700;
+  color: #17351f;
+}
+
+.rangva-card__was {
+  font-size: 11px;
+  color: #b3a998;
+  text-decoration: line-through;
+}
+
+.rangva-card__brand {
+  flex-basis: 100%;
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #968c7b;
+}
+
+.rangva-card__add {
+  flex-shrink: 0;
+  height: 32px;
+  padding: 0 0.95rem;
+  border: 1px solid rgba(23, 53, 31, 0.45);
+  border-radius: 999px;
+  background: transparent;
+  color: #17351f;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.rangva-card__add:hover:not(:disabled) {
+  background-color: #17351f;
+  border-color: #17351f;
+  color: #fbf4e9;
+}
+
+.rangva-card__add:disabled {
+  border-color: rgba(198, 160, 82, 0.3);
+  color: #b3a998;
+  cursor: not-allowed;
+}
+
+.rangva-results__empty {
+  border: 1px solid rgba(198, 160, 82, 0.32);
+  border-radius: 20px;
+  background: rgba(255, 252, 246, 0.65);
+  padding: 3.5rem 1.25rem;
+  text-align: center;
+}
+
+/* ── Floating back-to-top ─────────────────────────────────────────── */
+.rangva-top-btn {
+  position: fixed;
+  right: 1.15rem;
+  bottom: 1.15rem;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgba(198, 160, 82, 0.55);
+  border-radius: 999px;
+  background-color: #17351f;
+  color: #fbf4e9;
+  font-size: 13px;
+  box-shadow: 0 18px 32px -18px rgba(16, 42, 24, 0.75);
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+  transition:
+    opacity 0.25s ease,
+    transform 0.25s ease,
+    background-color 0.2s ease;
+}
+
+.rangva-top-btn.is-visible {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+.rangva-top-btn:hover {
+  background-color: #102a18;
+  transform: translateY(-2px);
+}
+
+/* ── Footer: signature gold band ──────────────────────────────────── */
+.rangva-footer__wave--top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 60px;
+  margin: 0;
+  transform: scaleY(-1);
+  opacity: 0.55;
+}
+
+.rangva-footer__emblem {
+  display: none;
+  align-items: center;
+  gap: 1rem;
+  color: rgba(198, 160, 82, 0.9);
+}
+
+.rangva-footer__emblem-line {
+  width: clamp(60px, 12vw, 170px);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(198, 160, 82, 0.65));
+}
+
+.rangva-footer__emblem-line:last-child {
+  background: linear-gradient(90deg, rgba(198, 160, 82, 0.65), transparent);
+}
+
+.rangva-footer__lotus {
+  width: 46px;
+  height: 32px;
+  flex-shrink: 0;
+}
+
+/* ── Responsive ───────────────────────────────────────────────────── */
+@media (min-width: 640px) {
+  .rangva-filter__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  /* Row 1: search on its own line, then department / sort / clear. */
+  .rangva-filter__top {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.65rem;
+  }
+
+  .rangva-filter__search {
+    grid-column: 1 / -1;
+  }
+
+  .rangva-select--sort {
+    width: 200px;
+    justify-self: end;
+  }
+
+  .rangva-clear {
+    padding: 0 1.15rem;
+  }
+
+  .rangva-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.4rem;
+  }
+
+  .rangva-card--list {
+    flex-direction: row;
+    gap: 1.1rem;
+    padding: 0.7rem;
+    border: 1px solid rgba(198, 160, 82, 0.3);
+    border-radius: 20px;
+    background: rgba(255, 252, 246, 0.6);
+  }
+
+  .rangva-card--list .rangva-card__media {
+    width: 210px;
+    flex: 0 0 210px;
+    border-radius: 14px;
+  }
+
+  .rangva-card--list .rangva-card__body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 0.4rem 0.9rem 0.4rem 0.2rem;
+  }
+
+  .rangva-card--list .rangva-card__name {
+    font-size: 1.2rem;
+  }
+}
+
+@media (min-width: 768px) {
+  .rangva-filter {
+    padding: 1.5rem;
+    margin-top: 1rem;
+  }
+
+  .rangva-filter__sizes {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.9rem;
+  }
+
+  .rangva-size-pills {
+    flex-wrap: wrap;
+    overflow: visible;
+  }
+
+  .rangva-results__page {
+    display: block;
+  }
+
+  .rangva-footer__bottom {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .rangva-footer__made {
+    text-align: right;
+  }
+
+  .rangva-footer__emblem {
+    display: flex;
+  }
+
+  .rangva-top-btn {
+    right: 1.6rem;
+    bottom: 1.6rem;
+    width: 48px;
+    height: 48px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .rangva-filter__top {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .rangva-select--sort {
+    width: 210px;
+    justify-self: auto;
+  }
+}
+
+@media (min-width: 1280px) {
+  .rangva-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.6rem 1.4rem;
+  }
+}
+
+@media (max-width: 1279px) and (min-width: 640px) {
+  .rangva-hero__script {
+    left: -90px;
+    width: 300px;
+  }
+
+  .rangva-hero__script-text {
+    font-size: 2.9rem;
+  }
+
+  .rangva-swoosh {
+    width: 210px;
+  }
+}
+
+@media (max-width: 1023px) {
+  .rangva-hero {
+    grid-template-columns: 1fr;
+    gap: 0;
+    min-height: 0;
+    padding-top: 1.6rem;
+  }
+
+  .rangva-hero__stage {
+    min-height: 440px;
+    margin-top: 1.2rem;
+  }
+
+  .rangva-hero__photo {
+    top: 0;
+    right: 0;
+    width: min(78%, 470px);
+    height: 100%;
+    border-radius: 50% 50% 22px 22px / 40% 40% 8px 8px;
+  }
+
+  .rangva-hero__arc--outer {
+    top: -28px;
+    right: -14px;
+    width: min(84%, 512px);
+    height: calc(100% + 34px);
+  }
+
+  .rangva-hero__arc--inner {
+    top: -12px;
+    right: 0;
+    width: min(80%, 486px);
+    height: calc(100% + 8px);
+  }
+
+  .rangva-hero__script {
+    left: 0;
+    top: 46px;
+    width: 240px;
+  }
+
+  .rangva-hero__script-text {
+    font-size: 2.4rem;
+  }
+
+  .rangva-swoosh {
+    width: 190px;
+  }
+
+  .rangva-botanical--left {
+    left: -110px;
+    top: 160px;
+    width: 260px;
+  }
+
+  .rangva-botanical--right {
+    right: -140px;
+    width: 320px;
+  }
+}
+
+@media (max-width: 639px) {
+  .rangva-botanical {
+    opacity: 0.18;
+  }
+
+  .rangva-botanical--left {
+    left: -130px;
+    top: 210px;
+    width: 260px;
+  }
+
+  .rangva-botanical--right {
+    display: none;
+  }
+
+  .rangva-hero__title {
+    font-size: clamp(2.3rem, 8vw, 3rem);
+  }
+
+  .rangva-hero__stage {
+    min-height: 380px;
+  }
+
+  .rangva-hero__arc--outer {
+    top: -18px;
+    right: -8px;
+    width: calc(100% + 14px);
+    height: calc(100% + 24px);
+  }
+
+  .rangva-hero__arc--inner {
+    top: -6px;
+    right: 2px;
+    width: calc(100% + 2px);
+    height: calc(100% + 8px);
+  }
+
+  .rangva-hero__photo {
+    width: 100%;
+    right: 0;
+    height: 100%;
+    border-radius: 50% 50% 18px 18px / 32% 32% 6px 6px;
+  }
+
+  .rangva-hero__script {
+    left: 12px;
+    top: auto;
+    bottom: 16px;
+    width: max-content;
+    transform: rotate(-2deg);
+  }
+
+  .rangva-hero__script-text {
+    font-size: 2.1rem;
+  }
+
+  .rangva-swoosh {
+    width: 170px;
+  }
+
+  .rangva-filter {
+    border-radius: 18px;
+    padding: 1rem;
+  }
+
+  .rangva-filter__top {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.6rem;
+  }
+
+  .rangva-filter__search,
+  .rangva-seg {
+    grid-column: 1 / -1;
+  }
+
+  .rangva-select--sort {
+    width: 100%;
+  }
+
+  .rangva-results__head {
+    align-items: flex-start;
+  }
 }

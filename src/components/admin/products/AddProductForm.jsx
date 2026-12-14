@@ -13,6 +13,7 @@ import {
 import SelectTextField from "../../shared/SelectTextField";
 import Skeleton from "../../shared/Skeleton";
 import ErrorPage from "../../shared/ErrorPage";
+import { isAdminConsole } from "../../../utils";
 
 const variantTypes = [
   { value: "SIZE", label: "Size (S, M, L / 40, 42)" },
@@ -34,7 +35,7 @@ const AddProductForm = ({ setOpen, product, update = false }) => {
   const { categories } = useSelector((state) => state.products);
   const { categoryLoader, errorMessage } = useSelector((state) => state.errors);
   const { user } = useSelector((state) => state.auth);
-  const isAdmin = user && user?.roles?.includes("ROLE_ADMIN");
+  const isAdmin = isAdminConsole(user);
 
   const dispatch = useDispatch();
 

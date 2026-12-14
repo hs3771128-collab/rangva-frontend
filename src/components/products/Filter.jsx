@@ -1,19 +1,17 @@
-import { useEffect, useState } from "react";
-import { FiRefreshCw, FiSearch } from "react-icons/fi";
+import { useEffect, useMemo, useState } from "react";
+import {
+  FaMoneyBillWave,
+  FaRulerCombined,
+  FaTag,
+} from "react-icons/fa";
+import { FiGrid, FiRefreshCw, FiSearch } from "react-icons/fi";
 import { useSearchParams } from "react-router-dom";
 import { departments, priceBands, sizeFilters } from "../../utils";
 
 const brands = ["Rangva Studio", "Sadaa", "Naya", "Zaitoon", "Kiraan", "Meher"];
 const numericSizes = ["30", "32", "34", "36", "38", "40", "41", "42", "43", "44"];
 
-const pillBase =
-  "h-9 px-3.5 rounded-full text-[11.5px] font-medium border transition whitespace-nowrap";
-const pillOff = "bg-white border-line text-[#5c5349] hover:border-ink";
-const pillOn = "bg-ink border-ink text-white";
-const selectClass =
-  "h-10 w-full rounded-lg border border-line bg-white px-3 text-[12.5px] text-ink outline-none focus:border-ink";
-
-const Filter = ({ categories = [] }) => {
+const Filter = ({ categories = [], products = [] }) => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [searchTerm, setSearchTerm] = useState(searchParams.get("keyword") || "");
 
@@ -24,8 +22,32 @@ const Filter = ({ categories = [] }) => {
       ? `${searchParams.get("minPrice")}-${searchParams.get("maxPrice")}`
       : "all";
 
+  // Sizes come from the app's size model plus any size present in the loaded
+  // products, so a new variant label shows up without hardcoding it here.
+  const sizeOptions = useMemo(() => {
+    const found = new Set();
+    products.forEach((product) => {
+      (product.variants || []).forEach((variant) => {
+        const isSize = !variant.variantType || variant.variantType === "SIZE";
+        if (isSize && variant.label) found.add(String(variant.label));
+      });
+    });
+
+    const base = [...sizeFilters, ...numericSizes];
+    const extras = [...found]
+      .filter((size) => !base.includes(size))
+      .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+
+    const selected = searchParams.get("size");
+    const all = [...base, ...extras];
+    if (selected && !all.includes(selected)) all.push(selected);
+    return all;
+  }, [products, searchParams]);
+
   const update = (changes) => {
     const next = new URLSearchParams(searchParams);
+    // Any filter change starts from the first page again.
+    next.delete("page");
     Object.entries(changes).forEach(([key, val]) => {
       if (val === undefined || val === null || val === "" || val === "all") {
         next.delete(key);
@@ -38,6 +60,7 @@ const Filter = ({ categories = [] }) => {
 
   const setPrice = (bandValue) => {
     const next = new URLSearchParams(searchParams);
+    next.delete("page");
     next.delete("minPrice");
     next.delete("maxPrice");
     if (bandValue !== "all") {
@@ -56,6 +79,7 @@ const Filter = ({ categories = [] }) => {
       const next = new URLSearchParams(searchParams);
       if (searchTerm.trim()) next.set("keyword", searchTerm.trim());
       else next.delete("keyword");
+      next.delete("page");
       setSearchParams(next, { replace: true });
     }, 600);
     return () => clearTimeout(id);
@@ -83,133 +107,154 @@ const Filter = ({ categories = [] }) => {
   ].filter((key) => searchParams.get(key)).length;
 
   return (
-    <div className="bg-white border border-line rounded-2xl p-4 sm:p-5 space-y-4">
-      {/* Row 1: search + department + sort */}
-      <div className="flex flex-col lg:flex-row lg:items-center gap-3">
-        <div className="relative flex items-center flex-1">
-          <FiSearch className="absolute left-3.5 text-muted" size={16} />
+    <div className="rangva-filter">
+      {/* Row 1: search + department + sort + clear */}
+      <div className="rangva-filter__top">
+        <div className="rangva-filter__search">
+          <FiSearch
+            className="rangva-filter__search-icon"
+            size={16}
+            aria-hidden="true"
+          />
           <input
-            type="text"
+            type="search"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="Search kurtas, serums, sneakers…"
-            className="h-10 w-full rounded-full border border-line bg-ivory pl-10 pr-4 text-[13px] text-ink outline-none focus:border-ink placeholder:text-muted"
+            placeholder="Search kurtas, serums, sneakers..."
+            aria-label="Search products"
+            className="rangva-filter__search-input"
           />
         </div>
 
-        <div className="flex items-center gap-1.5 bg-ivory border border-line rounded-full p-1 self-start lg:self-auto overflow-x-auto scrollbar-hide">
-          {departments.map((d) => (
-            <button
-              key={d.key}
-              onClick={() =>
-                update({ department: d.key, category: "all" })
-              }
-              className={`h-8 px-4 rounded-full text-[11.5px] font-semibold tracking-[0.08em] uppercase transition whitespace-nowrap ${
-                value("department") === d.key
-                  ? "bg-ink text-white"
-                  : "text-[#5c5349] hover:text-terra"
-              }`}
-            >
-              {d.label}
-            </button>
-          ))}
+        <div
+          role="group"
+          aria-label="Department"
+          className="rangva-seg"
+        >
+          {departments.map((d) => {
+            const isActive = value("department") === d.key;
+            return (
+              <button
+                key={d.key}
+                type="button"
+                onClick={() => update({ department: d.key, category: "all" })}
+                aria-pressed={isActive}
+                className={`rangva-seg__btn ${isActive ? "is-active" : ""}`}
+              >
+                {d.label}
+              </button>
+            );
+          })}
         </div>
 
-        <select
-          value={value("sortby", "desc")}
-          onChange={(e) => update({ sortby: e.target.value })}
-          className={`${selectClass} lg:w-[180px]`}
-        >
-          <option value="desc">Newest first</option>
-          <option value="asc">Price: low to high</option>
-        </select>
+        <div className="rangva-select rangva-select--sort">
+          <select
+            value={value("sortby", "desc")}
+            onChange={(e) => update({ sortby: e.target.value })}
+            aria-label="Sort products"
+            className="rangva-field"
+          >
+            <option value="desc">Newest first</option>
+            <option value="asc">Price: Low to High</option>
+          </select>
+        </div>
 
-        <button
-          onClick={clearAll}
-          className="h-10 px-4 rounded-full border border-line text-[11.5px] font-semibold text-ink flex items-center gap-2 hover:border-ink transition whitespace-nowrap"
-        >
-          <FiRefreshCw size={13} />
-          Clear{activeCount > 0 ? ` (${activeCount})` : ""}
+        <button type="button" onClick={clearAll} className="rangva-clear">
+          <FiRefreshCw size={14} aria-hidden="true" />
+          Clear
+          {activeCount > 0 && (
+            <span className="rangva-clear__count">{activeCount}</span>
+          )}
         </button>
       </div>
 
       {/* Row 2: category / brand / price */}
-      <div className="grid sm:grid-cols-3 gap-3">
-        <div>
-          <div className="text-[10px] tracking-[0.16em] uppercase text-muted mb-1.5">Category</div>
-          <select
-            value={value("category")}
-            onChange={(e) => update({ category: e.target.value })}
-            className={selectClass}
-          >
-            <option value="all">All categories</option>
-            {categories.map((c) => (
-              <option key={c.categoryId} value={c.categoryName}>
-                {c.categoryName}
-              </option>
-            ))}
-          </select>
+      <div className="rangva-filter__grid">
+        <div className="rangva-field-group">
+          <label htmlFor="filter-category" className="rangva-field-label">
+            <FiGrid aria-hidden="true" /> Category
+          </label>
+          <div className="rangva-select">
+            <select
+              id="filter-category"
+              value={value("category")}
+              onChange={(e) => update({ category: e.target.value })}
+              className="rangva-field"
+            >
+              <option value="all">All categories</option>
+              {categories.map((c) => (
+                <option key={c.categoryId} value={c.categoryName}>
+                  {c.categoryName}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
 
-        <div>
-          <div className="text-[10px] tracking-[0.16em] uppercase text-muted mb-1.5">Brand</div>
-          <select
-            value={value("brand")}
-            onChange={(e) => update({ brand: e.target.value })}
-            className={selectClass}
-          >
-            <option value="all">All brands</option>
-            {brands.map((b) => (
-              <option key={b} value={b}>
-                {b}
-              </option>
-            ))}
-          </select>
+        <div className="rangva-field-group">
+          <label htmlFor="filter-brand" className="rangva-field-label">
+            <FaTag aria-hidden="true" /> Brand
+          </label>
+          <div className="rangva-select">
+            <select
+              id="filter-brand"
+              value={value("brand")}
+              onChange={(e) => update({ brand: e.target.value })}
+              className="rangva-field"
+            >
+              <option value="all">All brands</option>
+              {brands.map((b) => (
+                <option key={b} value={b}>
+                  {b}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
 
-        <div>
-          <div className="text-[10px] tracking-[0.16em] uppercase text-muted mb-1.5">Price</div>
-          <select
-            value={currentPrice}
-            onChange={(e) => setPrice(e.target.value)}
-            className={selectClass}
-          >
-            <option value="all">Any price</option>
-            {priceBands.map((band) => (
-              <option key={band.label} value={`${band.min}-${band.max}`}>
-                {band.label}
-              </option>
-            ))}
-          </select>
+        <div className="rangva-field-group">
+          <label htmlFor="filter-price" className="rangva-field-label">
+            <FaMoneyBillWave aria-hidden="true" /> Price
+          </label>
+          <div className="rangva-select">
+            <select
+              id="filter-price"
+              value={currentPrice}
+              onChange={(e) => setPrice(e.target.value)}
+              className="rangva-field"
+            >
+              <option value="all">Any price</option>
+              {priceBands.map((band) => (
+                <option key={band.label} value={`${band.min}-${band.max}`}>
+                  {band.label}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
       </div>
 
       {/* Row 3: sizes */}
-      <div className="flex flex-col sm:flex-row sm:items-start gap-3 pt-1">
-        <div className="text-[10px] tracking-[0.16em] uppercase text-muted shrink-0 sm:pt-2.5">
-          Size
+      <div className="rangva-filter__sizes">
+        <div className="rangva-field-label rangva-field-label--size">
+          <FaRulerCombined aria-hidden="true" /> Size
         </div>
-        <div className="flex flex-wrap gap-1.5">
+        <div className="rangva-size-pills" role="group" aria-label="Size filter">
           <button
+            type="button"
             onClick={() => update({ size: "all" })}
-            className={`${pillBase} ${value("size") === "all" ? pillOn : pillOff}`}
+            aria-pressed={value("size") === "all"}
+            className={`rangva-pill ${value("size") === "all" ? "is-active" : ""}`}
           >
             All
           </button>
-          {sizeFilters.map((size) => (
+          {sizeOptions.map((size) => (
             <button
               key={size}
+              type="button"
               onClick={() => update({ size })}
-              className={`${pillBase} ${value("size") === size ? pillOn : pillOff}`}
-            >
-              {size}
-            </button>
-          ))}
-          {numericSizes.map((size) => (
-            <button
-              key={size}
-              onClick={() => update({ size })}
-              className={`${pillBase} ${value("size") === size ? pillOn : pillOff}`}
+              aria-pressed={value("size") === size}
+              className={`rangva-pill ${value("size") === size ? "is-active" : ""}`}
             >
               {size}
             </button>

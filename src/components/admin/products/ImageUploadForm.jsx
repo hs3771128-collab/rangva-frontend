@@ -1,10 +1,11 @@
-import { Button } from '@mui/material';
 import React, { useRef, useState } from 'react'
 import { FaCloudUploadAlt } from 'react-icons/fa'
 import Spinners from '../../shared/Spinners';
 import toast from 'react-hot-toast';
 import { useDispatch, useSelector } from 'react-redux';
 import { updateProductImageFromDashboard } from '../../../store/actions';
+import { isAdminConsole } from '../../../utils';
+import { btnPrimary, btnSecondary } from '../ui/styles';
 
 const ImageUploadForm = ({ setOpen, product }) => {
     const [loader, setLoader] = useState(false);
@@ -14,7 +15,7 @@ const ImageUploadForm = ({ setOpen, product }) => {
     const dispatch = useDispatch();
 
     const { user } = useSelector((state) => state.auth);
-    const isAdmin = user && user?.roles?.includes("ROLE_ADMIN");
+    const isAdmin = isAdminConsole(user);
 
     const onHandleImageChange = (e) => {
         const file = e.target.files[0];
@@ -83,28 +84,26 @@ const ImageUploadForm = ({ setOpen, product }) => {
                 )}
             </div>
 
-            <div className='flex w-full justify-between items-center absolute bottom-14'>
-            <Button disabled={loader}
+            <div className='flex w-full items-center justify-end gap-2 border-t border-line pt-4'>
+            <button disabled={loader}
                     onClick={() => setOpen(false)}
-                    variant='outlined'
-                    className='text-white py-[10px] px-4 text-sm font-medium'>
+                    type='button'
+                    className={btnSecondary}>
                 Cancel
-            </Button>
+            </button>
 
-            <Button
+            <button
                 disabled={loader}
                 type='submit'
-                variant='contained'
-                color='primary'
-                className='bg-custom-blue text-white  py-[10px] px-4 text-sm font-medium'>
+                className={btnPrimary}>
                 {loader ? (
                     <div className='flex gap-2 items-center'>
-                        <Spinners /> Loading...
+                        <Spinners /> Updating...
                     </div>
                 ) : (
-                    "Update"
+                    "Update image"
                 )}
-            </Button>
+            </button>
         </div>
         </form>
     </div>

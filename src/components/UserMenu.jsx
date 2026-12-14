@@ -6,6 +6,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { Link, useNavigate } from 'react-router-dom';
 import BackDrop from './BackDrop';
 import { logOutUser } from '../store/actions';
+import { isAdminConsole } from '../utils';
 
 const UserMenu = () => {
     const [anchorEl, setAnchorEl] = React.useState(null);
@@ -14,7 +15,7 @@ const UserMenu = () => {
     const dispatch = useDispatch();
     const navigate = useNavigate();
 
-    const isAdmin = user && user?.roles?.includes("ROLE_ADMIN");
+    const isAdmin = isAdminConsole(user);
     const isSeller = user && user?.roles?.includes("ROLE_SELLER");
 
     const handleClick = (event) => setAnchorEl(event.currentTarget);

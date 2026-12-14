@@ -29,16 +29,16 @@ const AddSellerForm = ({ setOpen }) => {
   };
 
   return (
-    <div className="py-5 relative h-full ">
-      <form className="space-y-4 " onSubmit={handleSubmit(addSellerHandler)}>
-        <div className="flex  flex-col gap-4 w-full">
+    <div className="py-2">
+      <form className="space-y-5" onSubmit={handleSubmit(addSellerHandler)}>
+        <div className="flex flex-col gap-4 w-full">
           <InputField
-            label="UserName"
+            label="Username"
             required
             id="username"
             type="text"
-            message="*UserName is required"
-            placeholder="Enter your username"
+            message="*Username is required"
+            placeholder="Enter the seller username"
             register={register}
             errors={errors}
           />
@@ -48,7 +48,7 @@ const AddSellerForm = ({ setOpen }) => {
             id="email"
             type="email"
             message="*Email is required"
-            placeholder="Enter your email"
+            placeholder="seller@example.com"
             register={register}
             errors={errors}
           />
@@ -58,32 +58,32 @@ const AddSellerForm = ({ setOpen }) => {
             id="password"
             type="password"
             message="*Password is required"
-            placeholder="Enter your password"
+            placeholder="Strong temporary password"
             register={register}
             errors={errors}
           />
         </div>
 
-        <div className="flex  w-full justify-between items-center absolute bottom-14">
+        <div className="flex w-full items-center justify-end gap-2 border-t border-line pt-4">
           <button
             disabled={loader}
             onClick={() => setOpen(false)}
             type="button"
-            className={`border border-blue-500 rounded-[5px] font-metropolis  text-textColor py-[10px] px-4 text-sm font-medium`}
+            className="inline-flex h-10 items-center justify-center rounded-lg border border-line bg-white px-4 text-[11.5px] font-semibold uppercase tracking-[0.1em] text-ink transition-colors hover:border-ink disabled:opacity-50"
           >
             Cancel
           </button>
           <button
             disabled={loader}
             type="submit"
-            className={`font-metropolis rounded-[5px]  bg-custom-blue hover:bg-blue-800 text-white  py-[10px] px-4 text-sm font-medium`}
+            className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-ink px-4 text-[11.5px] font-semibold uppercase tracking-[0.1em] text-white transition-colors hover:bg-terra disabled:opacity-50"
           >
             {loader ? (
-              <div className="flex gap-2 items-center">
-                <Spinners /> Loading..
-              </div>
+              <>
+                <Spinners /> Saving...
+              </>
             ) : (
-              "Add New Seller"
+              "Add seller"
             )}
           </button>
         </div>

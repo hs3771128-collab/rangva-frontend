@@ -1,49 +1,47 @@
 import React, { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
-import { DataGrid } from "@mui/x-data-grid";
-import { FaFolderOpen, FaThList } from "react-icons/fa";
+import { useLocation, useNavigate } from "react-router-dom";
+import { FaEdit, FaFolderOpen, FaPlus, FaTrashAlt } from "react-icons/fa";
 import toast from "react-hot-toast";
 
 import Modal from "../../shared/Modal";
 import AddCategoryForm from "./AddCategoryForm";
-import Loader from "../../shared/Loader";
-import { DeleteModal } from "../../../components/shared/DeleteModal";
+import { DeleteModal } from "../../shared/DeleteModal";
 import useCategoryFilter from "../../../hooks/useCategoryFilter";
-import ErrorPage from "../../shared/ErrorPage";
 import { deleteCategoryDashboardAction } from "../../../store/actions";
-import { categoryTableColumns } from "../../helper/tableColumn";
+import { btnPrimary, btnIcon } from "../ui/styles";
+import PageHeader from "../ui/PageHeader";
+import AdminTable from "../ui/AdminTable";
+import Pagination from "../ui/Pagination";
+import EmptyState from "../ui/EmptyState";
+import InlineError from "../ui/InlineError";
 
 const Category = () => {
-  const [searchParams] = useSearchParams();
-  const pathname = useLocation().pathname;
-  const params = new URLSearchParams(searchParams);
+  const { pathname } = useLocation();
   const navigate = useNavigate();
-
   const dispatch = useDispatch();
+
   const [openModal, setOpenModal] = useState(false);
   const [openUpdateModal, setOpenUpdateModal] = useState(false);
   const [openDeleteModal, setOpenDeleteModal] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState(null);
 
-  const { categoryLoader, errorMessage } = useSelector((state) => state.errors);
-  const { categories, pagination } = useSelector((state) => state.products);
-  const [currentPage, setCurrentPage] = useState(
-    pagination?.pageNumber + 1 || 1
+  const { categoryLoader, errorMessage } = useSelector(
+    (state) => state.errors,
   );
+  const { categories, pagination } = useSelector((state) => state.products);
 
-  // Calling the `useCategoryFilter` custom hook to handle category fetching and pagination based on the current URL parameters.
   useCategoryFilter();
 
-  const tableRecords = categories?.map((item) => ({
+  const rows = (categories || []).map((item) => ({
     id: item.categoryId,
     categoryName: item.categoryName,
     version: item.version,
   }));
 
   const handleEdit = (category) => {
-    setOpenUpdateModal(true);
     setSelectedCategory(category);
+    setOpenUpdateModal(true);
   };
 
   const handleDelete = (category) => {
@@ -53,86 +51,135 @@ const Category = () => {
 
   const onDeleteHandler = () => {
     dispatch(
-      deleteCategoryDashboardAction(setOpenDeleteModal, selectedCategory?.id, toast)
+      deleteCategoryDashboardAction(
+        setOpenDeleteModal,
+        selectedCategory?.id,
+        toast,
+      ),
     );
   };
 
-  const handlePaginationChange = (paginationModel) => {
-    const page = paginationModel.page + 1; // Adjust to 1-based index
-    setCurrentPage(page);
-
-    params.set("page", page.toString());
-    navigate(`${pathname}?${params}`);
+  const goToPage = (nextPage) => {
+    navigate(`${pathname}?page=${nextPage + 1}`);
   };
 
-  const emptyCategories = !categories || categories?.length === 0;
-
-  if (errorMessage) return <ErrorPage message={errorMessage} />;
+  const columns = [
+    {
+      key: "categoryName",
+      header: "Category",
+      primary: true,
+      render: (row) => (
+        <div className="flex items-center gap-3">
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-ivory text-terra">
+            <FaFolderOpen size={12} />
+          </span>
+          <span className="font-medium text-ink">{row.categoryName}</span>
+        </div>
+      ),
+    },
+    {
+      key: "id",
+      header: "ID",
+      align: "center",
+      render: (row) => (
+        <span className="text-[12px] text-muted">#{row.id}</span>
+      ),
+    },
+    {
+      key: "version",
+      header: "Version",
+      align: "center",
+      mobile: false,
+      render: (row) => (
+        <span className="text-[12px] text-muted">{row.version ?? "—"}</span>
+      ),
+    },
+    {
+      key: "actions",
+      header: "",
+      align: "right",
+      render: (row) => (
+        <div className="flex items-center justify-end gap-1.5">
+          <button
+            type="button"
+            onClick={() => handleEdit(row)}
+            className={btnIcon}
+            title="Edit category"
+            aria-label={`Edit ${row.categoryName}`}
+          >
+            <FaEdit size={11} />
+          </button>
+          <button
+            type="button"
+            onClick={() => handleDelete(row)}
+            className={`${btnIcon} hover:border-red-300 hover:text-red-600`}
+            title="Delete category"
+            aria-label={`Delete ${row.categoryName}`}
+          >
+            <FaTrashAlt size={11} />
+          </button>
+        </div>
+      ),
+    },
+  ];
 
   return (
     <div>
-      <div className="pt-6 pb-10 flex justify-end">
+      <PageHeader
+        eyebrow="Catalog"
+        title="Categories"
+        description="Storefront navigation aur product grouping yahin se control hoti hai."
+      >
         <button
+          type="button"
           onClick={() => setOpenModal(true)}
-          className="bg-custom-blue hover:bg-blue-800 text-white font-semibold py-2 px-4 flex items-center gap-2 rounded-md shadow-md transition-colors hover:text-slate-300 duration-300"
+          className={btnPrimary}
         >
-          <FaThList className="text-xl" />
-          Add Category
+          <FaPlus size={10} /> Add category
         </button>
-      </div>
-      {!emptyCategories && (
-        <h1 className="text-slate-800 text-3xl text-center font-bold pb-6 uppercase">
-          All Categories
-        </h1>
-      )}
+      </PageHeader>
 
-      {categoryLoader ? (
-        <Loader />
+      {errorMessage && !categoryLoader ? (
+        <InlineError message={errorMessage} />
       ) : (
-        <>
-          {emptyCategories ? (
-            <div className="flex flex-col items-center justify-center text-gray-600 py-10">
-              <FaFolderOpen size={50} className="mb-3" />
-              <h2 className="text-2xl font-semibold">
-                No Categories Created Yet
-              </h2>
-            </div>
-          ) : (
-            <div className="max-w-fit mx-auto">
-              <DataGrid
-                className="w-full"
-                rows={tableRecords}
-                columns={categoryTableColumns(handleEdit, handleDelete)}
-                paginationMode="server"
-                rowCount={pagination?.totalElements || 0}
-                initialState={{
-                  pagination: {
-                    paginationModel: {
-                      pageSize: pagination?.pageSize || 10,
-                      page: currentPage - 1,
-                    },
-                  },
-                }}
-                onPaginationModelChange={handlePaginationChange}
-                disableRowSelectionOnClick
-                disableColumnResize
-                pageSizeOptions={[pagination?.pageSize || 10]}
-                pagination
-                paginationOptions={{
-                  showFirstButton: true,
-                  showLastButton: true,
-                  hideNextButton: currentPage === pagination?.totalPages,
-                }}
+        <AdminTable
+          columns={columns}
+          rows={rows}
+          loading={categoryLoader && rows.length === 0}
+          empty={
+            <EmptyState
+              Icon={FaFolderOpen}
+              title="No categories yet"
+              description="Products group karne ke liye pehli category banayein."
+              action={
+                <button
+                  type="button"
+                  onClick={() => setOpenModal(true)}
+                  className={btnPrimary}
+                >
+                  <FaPlus size={10} /> Add category
+                </button>
+              }
+            />
+          }
+          footer={
+            rows.length > 0 ? (
+              <Pagination
+                page={pagination?.pageNumber ?? 0}
+                totalPages={pagination?.totalPages ?? 0}
+                totalElements={pagination?.totalElements ?? 0}
+                pageSize={pagination?.pageSize || 12}
+                onChange={goToPage}
               />
-            </div>
-          )}
-        </>
+            ) : null
+          }
+        />
       )}
 
       <Modal
         open={openUpdateModal || openModal}
         setOpen={openUpdateModal ? setOpenUpdateModal : setOpenModal}
-        title={openUpdateModal ? "Update Category" : "Add Category"}
+        title={openUpdateModal ? "Update category" : "Add category"}
       >
         <AddCategoryForm
           setOpen={openUpdateModal ? setOpenUpdateModal : setOpenModal}
@@ -146,7 +193,7 @@ const Category = () => {
         open={openDeleteModal}
         loader={categoryLoader}
         setOpen={setOpenDeleteModal}
-        title="Are you want to delete this category"
+        title="Are you sure you want to delete this category?"
         onDeleteHandler={onDeleteHandler}
       />
     </div>

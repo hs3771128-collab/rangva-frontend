@@ -14,8 +14,8 @@ function Modal({ open, setOpen, children, title = ""}) {
                         className='pointer-events-auto relative w-screen max-w-[500px] transform transition duration-500 ease-in-out data-closed:translate-x-full sm:duration-700'>
                             <div className='flex h-full flex-col overflow-y-scroll bg-white shadow-xl'>
                                 <div className='px-4 sm:px-6'>
-                                    <DialogTitle className='text-base font-semibold leading-6 text-gray-900'>
-                                        Panel Title
+                                    <DialogTitle className='sr-only'>
+                                        {title || "Panel"}
                                     </DialogTitle>
                                 </div>
 

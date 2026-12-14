@@ -32,7 +32,6 @@ export const fetchPaymentGateways = () => async (dispatch) => {
     const { data } = await api.get("/public/payments/methods");
     dispatch({ type: "SET_PAYMENT_GATEWAYS", payload: data });
   } catch (error) {
-    console.log(error);
     // Non-fatal: checkout simply keeps the online options disabled.
     dispatch({
       type: "SET_PAYMENT_GATEWAYS",
@@ -51,7 +50,6 @@ export const verifySafepayPayment =
       });
       return data;
     } catch (error) {
-      console.log(error);
       return null;
     }
   };
@@ -66,7 +64,6 @@ export const completeMockPayment =
       });
       return data;
     } catch (error) {
-      console.log(error);
       return null;
     }
   };
@@ -84,7 +81,6 @@ export const startGatewayPayment = (order, toast) => async (dispatch) => {
     });
     submitGatewayForm(data.redirectUrl, data.fields);
   } catch (error) {
-    console.log(error);
     toast?.error(error?.response?.data?.message || "Payment shuru nahi ho saki");
     dispatch({ type: "IS_ERROR", payload: null });
   }
@@ -105,7 +101,6 @@ export const fetchProducts = (queryString) => async (dispatch) => {
     });
     dispatch({ type: "IS_SUCCESS" });
   } catch (error) {
-    console.log(error);
     dispatch({
       type: "IS_ERROR",
       payload: error?.response?.data?.message || "Failed to fetch products",
@@ -128,7 +123,6 @@ export const fetchCategories = () => async (dispatch) => {
     });
     dispatch({ type: "IS_ERROR" });
   } catch (error) {
-    console.log(error);
     dispatch({
       type: "IS_ERROR",
       payload: error?.response?.data?.message || "Failed to fetch categories",
@@ -179,7 +173,6 @@ export const addToCart =
 
         dispatch({ type: "IS_SUCCESS" });
       } catch (error) {
-        console.log(error);
         toast.error(
           error?.response?.data?.message || "Failed to add item to cart",
         );
@@ -217,7 +210,6 @@ export const increaseCartQuantity =
         await dispatch(getUserCart());
         dispatch({ type: "IS_SUCCESS" });
       } catch (error) {
-        console.log(error);
         toast.error(
           error?.response?.data?.message || "Failed to increase quantity",
         );
@@ -239,7 +231,6 @@ export const decreaseCartQuantity = (data) => async (dispatch) => {
     await dispatch(getUserCart());
     dispatch({ type: "IS_SUCCESS" });
   } catch (error) {
-    console.log(error);
     dispatch({
       type: "IS_ERROR",
       payload: error?.response?.data?.message || "Failed to decrease quantity",
@@ -263,7 +254,6 @@ export const removeFromCart = (data, toast) => async (dispatch, getState) => {
     toast.success(`${truncateText(data.productName, 15)} Removed from cart`);
     dispatch({ type: "IS_SUCCESS" });
   } catch (error) {
-    console.log(error);
     toast.error(error?.response?.data?.message || "Failed to remove item");
     dispatch({ type: "IS_ERROR" });
   }
@@ -290,7 +280,7 @@ export const authenticateSignInUser =
       toast.success("Login Success");
       // Sellers and admins land on their own panel; customers go to the store.
       const roles = data?.roles || [];
-      if (roles.includes("ROLE_ADMIN")) {
+      if (roles.includes("ROLE_ADMIN") || roles.includes("ROLE_SUPER_ADMIN")) {
         navigate("/admin");
       } else if (roles.includes("ROLE_SELLER")) {
         navigate("/seller");
@@ -298,7 +288,6 @@ export const authenticateSignInUser =
         navigate("/");
       }
     } catch (error) {
-      console.log(error);
       toast.error(error?.response?.data?.message || "Internal Server Error");
     } finally {
       setLoader(false);
@@ -314,7 +303,6 @@ export const registerNewUser =
       toast.success(data?.message || "User Registered Successfully");
       navigate("/login");
     } catch (error) {
-      console.log(error);
       toast.error(
         error?.response?.data?.message ||
           error?.response?.data?.password ||
@@ -364,7 +352,6 @@ export const addUpdateUserAddress =
       toast.success("Address saved successfully");
       dispatch({ type: "IS_SUCCESS" });
     } catch (error) {
-      console.log(error);
       toast.error(error?.response?.data?.message || "Internal Server Error");
       dispatch({ type: "IS_ERROR", payload: null });
     } finally {
@@ -397,7 +384,6 @@ export const getUserAddresses = () => async (dispatch, getState) => {
 
     dispatch({ type: "IS_SUCCESS" });
   } catch (error) {
-    console.log(error);
     dispatch({
       type: "IS_ERROR",
       payload:
@@ -425,7 +411,6 @@ export const deleteUserAddress =
       dispatch(clearCheckoutAddress());
       toast.success("Address deleted successfully");
     } catch (error) {
-      console.log(error);
       dispatch({
         type: "IS_ERROR",
         payload: error?.response?.data?.message || "Some Error Occured",
@@ -454,7 +439,6 @@ export const createUserCart = (sendCartItems) => async (dispatch, getState) => {
     await api.post("/cart/create", sendCartItems);
     await dispatch(getUserCart());
   } catch (error) {
-    console.log(error);
     dispatch({
       type: "IS_ERROR",
       payload: error?.response?.data?.message || "Failed to create cart items",
@@ -477,7 +461,6 @@ export const getUserCart = () => async (dispatch, getState) => {
     localStorage.setItem("cartItems", JSON.stringify(getState().carts.cart));
     dispatch({ type: "IS_SUCCESS" });
   } catch (error) {
-    console.log(error);
     dispatch({
       type: "IS_ERROR",
       payload: error?.response?.data?.message || "Failed to fetch cart items",
@@ -538,7 +521,6 @@ export const getOrdersForDashboard =
       });
       dispatch({ type: "IS_SUCCESS" });
     } catch (error) {
-      console.log(error);
       dispatch({
         type: "IS_ERROR",
         payload:
@@ -548,8 +530,8 @@ export const getOrdersForDashboard =
   };
 
 export const updateOrderStatusFromDashboard =
-  (orderId, orderStatus, toast, setLoader, isAdmin) =>
-  async (dispatch, getState) => {
+  (orderId, orderStatus, toast, setLoader, isAdmin, refreshQuery = "") =>
+  async (dispatch) => {
     try {
       setLoader(true);
       const endpoint = isAdmin ? "/admin/orders/" : "/seller/orders/";
@@ -557,10 +539,11 @@ export const updateOrderStatusFromDashboard =
         status: orderStatus,
       });
       toast.success(data.message || "Order updated successfully");
-      await dispatch(getOrdersForDashboard("", isAdmin));
+      await dispatch(getOrdersForDashboard(refreshQuery, isAdmin));
+      return true;
     } catch (error) {
-      console.log(error);
       toast.error(error?.response?.data?.message || "Internal Server Error");
+      return false;
     } finally {
       setLoader(false);
     }
@@ -583,7 +566,6 @@ export const dashboardProductsAction =
       });
       dispatch({ type: "IS_SUCCESS" });
     } catch (error) {
-      console.log(error);
       dispatch({
         type: "IS_ERROR",
         payload:
@@ -623,7 +605,6 @@ export const addNewProductFromDashboard =
       setOpen(false);
       await dispatch(dashboardProductsAction("", isAdmin));
     } catch (error) {
-      console.error(error);
       toast.error(
         apiErrorMessage(error, "Product creation failed"),
       );
@@ -644,7 +625,6 @@ export const deleteProduct =
       setOpenDeleteModal(false);
       await dispatch(dashboardProductsAction("", isAdmin));
     } catch (error) {
-      console.log(error);
       toast.error(error?.response?.data?.message || "Some Error Occured");
     }
   };
@@ -683,7 +663,6 @@ export const getAllCategoriesDashboard = (queryString) => async (dispatch) => {
 
     dispatch({ type: "CATEGORY_SUCCESS" });
   } catch (err) {
-    console.log(err);
 
     dispatch({
       type: "IS_ERROR",
@@ -703,7 +682,6 @@ export const createCategoryDashboardAction =
       setOpen(false);
       await dispatch(getAllCategoriesDashboard());
     } catch (err) {
-      console.log(err);
       toast.error(
         err?.response?.data?.categoryName || "Failed to create new category",
       );
@@ -730,7 +708,6 @@ export const updateCategoryDashboardAction =
       setOpen(false);
       await dispatch(getAllCategoriesDashboard());
     } catch (err) {
-      console.log(err);
       toast.error(
         err?.response?.data?.categoryName || "Failed to update category",
       );
@@ -755,7 +732,6 @@ export const deleteCategoryDashboardAction =
       setOpen(false);
       await dispatch(getAllCategoriesDashboard());
     } catch (err) {
-      console.log(err);
       toast.error(err?.response?.data?.message || "Failed to delete category");
       dispatch({
         type: "IS_ERROR",
@@ -782,7 +758,6 @@ export const getAllSellersDashboard =
 
       dispatch({ type: "IS_SUCCESS" });
     } catch (err) {
-      console.log(err);
       dispatch({
         type: "IS_ERROR",
         payload: err?.response?.data?.message || "Failed to fetch sellers data",
@@ -801,7 +776,6 @@ export const addNewDashboardSeller =
 
       await dispatch(getAllSellersDashboard());
     } catch (err) {
-      console.log(err);
       toast.error(
         err?.response?.data?.message ||
           err?.response?.data?.password ||
@@ -836,7 +810,6 @@ export const fetchProductReviews = (productId) => async (dispatch) => {
     const { data } = await api.get(`/public/products/${productId}/reviews`);
     dispatch({ type: "SET_REVIEWS", payload: data });
   } catch (error) {
-    console.log(error);
     dispatch({ type: "SET_REVIEWS", payload: [] });
   }
 };
@@ -864,7 +837,6 @@ export const fetchWishlist = () => async (dispatch) => {
     const { data } = await api.get("/wishlist");
     dispatch({ type: "SET_WISHLIST", payload: data });
   } catch (error) {
-    console.log(error);
     dispatch({ type: "SET_WISHLIST", payload: [] });
   }
 };
@@ -937,7 +909,6 @@ export const placeOrder =
           submitGatewayForm(init.redirectUrl, init.fields);
           return;
         } catch (initError) {
-          console.log(initError);
           toast.error(
             initError?.response?.data?.message ||
               "Payment gateway shuru nahi ho saka — dobara koshish karein",
@@ -952,7 +923,6 @@ export const placeOrder =
       toast.success("Order placed — shukriya!");
       navigate("/order-confirm", { state: { order: data } });
     } catch (error) {
-      console.log(error);
       toast.error(error?.response?.data?.message || "Order place nahi ho saka");
       dispatch({ type: "IS_ERROR", payload: null });
     }
@@ -972,7 +942,6 @@ export const trackOrder = (orderId, contact) => async () => {
     });
     return data;
   } catch (error) {
-    console.log(error);
     return {
       error:
         error?.response?.data?.message ||

@@ -1,55 +1,62 @@
-import React, { useState } from 'react'
-import { MdAddShoppingCart } from 'react-icons/md';
-import { useDispatch, useSelector } from 'react-redux';
-import Loader from '../../shared/Loader';
-import { FaBoxOpen } from 'react-icons/fa';
-import { DataGrid } from '@mui/x-data-grid';
-import { adminProductTableColumn } from '../../helper/tableColumn';
-import { useDashboardProductFilter } from '../../../hooks/useProductFilter';
-import Modal from '../../shared/Modal';
-import AddProductForm from './AddProductForm';
-import DeleteModal from '../../shared/DeleteModal';
-import { addToCart, deleteProduct } from '../../../store/actions';
-import toast from 'react-hot-toast';
-import ImageUploadForm from './ImageUploadForm';
-import ProductViewModal from '../../shared/ProductViewModal';
-import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import React, { useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { useLocation, useNavigate } from "react-router-dom";
+import {
+  FaBoxOpen,
+  FaEdit,
+  FaEye,
+  FaImage,
+  FaPlus,
+  FaTrashAlt,
+} from "react-icons/fa";
+import toast from "react-hot-toast";
+import { useDashboardProductFilter } from "../../../hooks/useProductFilter";
+import {
+  addToCart,
+  deleteProduct,
+} from "../../../store/actions";
+import { formatPrice } from "../../../utils/formatPrice";
+import { imageUrl, isAdminConsole } from "../../../utils";
+import { btnPrimary, btnIcon } from "../ui/styles";
+import PageHeader from "../ui/PageHeader";
+import AdminTable from "../ui/AdminTable";
+import Pagination from "../ui/Pagination";
+import EmptyState from "../ui/EmptyState";
+import InlineError from "../ui/InlineError";
+import Modal from "../../shared/Modal";
+import AddProductForm from "./AddProductForm";
+import DeleteModal from "../../shared/DeleteModal";
+import ImageUploadForm from "./ImageUploadForm";
+import ProductViewModal from "../../shared/ProductViewModal";
+
+const stockTone = (quantity) => {
+  const value = Number(quantity) || 0;
+  if (value === 0) return "border-[#f3cdc8] bg-[#fbe6e4] text-[#9c3126]";
+  if (value <= 10) return "border-[#f2e0b3] bg-[#fdf3dc] text-[#8a6410]";
+  return "border-[#d5e2cd] bg-[#e9efe5] text-[#4d6647]";
+};
 
 const AdminProducts = () => {
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
 
-  // const products = [{ "productId": 52, "productName": "iPad Pro", "image": "http://localhost:8080/images/7a7b38c4-2342-4d10-89e9-2c5b3c4fdb44.png", "description": "High-performance Tablet with a 4K display and powerful camera", "quantity": 30, "price": 1800.0, "discount": 43.0, "specialPrice": 1026.0 }, { "productId": 2, "productName": "iPhone 16 Pro Max", "image": "http://localhost:8080/images/22185fd1-024a-4708-9a10-832b8a50bfde.png", "description": "High-performance phone with a 4K display and powerful camera", "quantity": 19, "price": 1400.0, "discount": 23.0, "specialPrice": 1078.0 }];
-  // const pagination = { pageNumber: 0, pageSize: 12, totalElements: 4, totalPages: 1, lastPage: true };
-
-  const {products, pagination} = useSelector((state) => state.products);
+  const { products, pagination } = useSelector((state) => state.products);
   const { isLoading, errorMessage } = useSelector((state) => state.errors);
-  const [currentPage, setCurrentPage] = useState(
-    pagination?.pageNumber + 1 || 1
-  );
-
-  const dispatch = useDispatch(); 
+  const { user } = useSelector((state) => state.auth);
+  const isAdmin = isAdminConsole(user);
 
   const [openUpdateModal, setOpenUpdateModal] = useState(false);
-  const [selectedProduct, setSelectedProduct] = useState('');
+  const [selectedProduct, setSelectedProduct] = useState("");
   const [openAddModal, setOpenAddModal] = useState(false);
   const [openDeleteModal, setOpenDeleteModal] = useState(false);
   const [openProductViewModal, setOpenProductViewModal] = useState(false);
   const [openImageUploadModal, setOpenImageUploadModal] = useState(false);
-
   const [loader, setLoader] = useState(false);
-
-  const navigate = useNavigate();
-
-  const [searchParams] = useSearchParams();
-  const params = new URLSearchParams(searchParams);
-  const pathname = useLocation().pathname;
-
-  const { user } = useSelector((state) => state.auth);
-  const isAdmin = user && user?.roles?.includes("ROLE_ADMIN");
 
   useDashboardProductFilter();
 
-  const tableRecords = products?.map((item) => {
-  return {
+  const rows = (products || []).map((item) => ({
     id: item.productId,
     productName: item.productName,
     description: item.description,
@@ -62,148 +69,265 @@ const AdminProducts = () => {
     department: item.department,
     categoryName: item.categoryName,
     variants: item.variants,
-  }
-});
+  }));
 
-const handleEdit = (product) => {
-  setSelectedProduct(product);
-  setOpenUpdateModal(true);
-};
+  const handleEdit = (product) => {
+    setSelectedProduct(product);
+    setOpenUpdateModal(true);
+  };
 
-const handleDelete = (product) => {
-  setSelectedProduct(product);
-  setOpenDeleteModal(true);
-  // console.log(`handleDelete ${product.id}`);
-  
-};
+  const handleDelete = (product) => {
+    setSelectedProduct(product);
+    setOpenDeleteModal(true);
+  };
 
-const handleImageUpload = (product) => {
-  setSelectedProduct(product);
-  setOpenImageUploadModal(true);
-};
+  const handleImageUpload = (product) => {
+    setSelectedProduct(product);
+    setOpenImageUploadModal(true);
+  };
 
-const handleProductView = (product) => {
-  setSelectedProduct(product);
-  setOpenProductViewModal(true);
-};
+  const handleProductView = (product) => {
+    setSelectedProduct(product);
+    setOpenProductViewModal(true);
+  };
 
-const handlePaginationChange = (paginationModel) => {
-  const page = paginationModel.page + 1;
-  setCurrentPage(page);
-  params.set("page", page.toString());
-  navigate(`${pathname}?${params}`)
-};
+  const onDeleteHandler = () => {
+    dispatch(
+      deleteProduct(
+        setLoader,
+        selectedProduct?.id,
+        toast,
+        setOpenDeleteModal,
+        isAdmin,
+      ),
+    );
+  };
 
-const onDeleteHandler = () => {
-  // console.log(`onDeleteHandler ${selectedProduct}`);
-  dispatch(deleteProduct(setLoader, selectedProduct?.id, toast, setOpenDeleteModal, isAdmin));
-};
+  const goToPage = (nextPage) => {
+    navigate(`${pathname}?page=${nextPage + 1}`);
+  };
 
-  const emptyProduct = !products || products ?.length ===0;
-
-  const addToCartHandler = (cartItems) => {
-        dispatch(addToCart(cartItems, 1, toast));
-    };
+  const columns = [
+    {
+      key: "productName",
+      header: "Product",
+      primary: true,
+      render: (row) => (
+        <div className="flex items-center gap-3">
+          <span className="h-10 w-10 shrink-0 overflow-hidden rounded-lg border border-line bg-sand">
+            {row.image ? (
+              <img
+                src={imageUrl(row.image)}
+                alt=""
+                loading="lazy"
+                className="h-full w-full object-cover"
+              />
+            ) : null}
+          </span>
+          <div className="min-w-0">
+            <p className="truncate text-[12.5px] font-semibold text-ink">
+              {row.productName}
+            </p>
+            <p className="truncate text-[11px] text-muted">
+              {row.brand || "—"}
+              {row.variants?.length ? ` · ${row.variants.length} variant` : ""}
+            </p>
+          </div>
+        </div>
+      ),
+    },
+    {
+      key: "categoryName",
+      header: "Category",
+      render: (row) => (
+        <div>
+          <p className="text-[12px] text-ink">{row.categoryName || "—"}</p>
+          <p className="text-[10.5px] uppercase tracking-[0.06em] text-muted">
+            {row.department || "—"}
+          </p>
+        </div>
+      ),
+    },
+    {
+      key: "price",
+      header: "Price",
+      align: "right",
+      render: (row) => (
+        <div>
+          <p className="text-[12.5px] font-semibold text-ink">
+            {formatPrice(row.specialPrice || row.price)}
+          </p>
+          {Number(row.discount) > 0 && (
+            <p className="text-[10.5px] text-muted line-through">
+              {formatPrice(row.price)}
+            </p>
+          )}
+        </div>
+      ),
+    },
+    {
+      key: "quantity",
+      header: "Stock",
+      align: "center",
+      render: (row) => (
+        <span
+          className={`inline-flex rounded-full border px-2 py-0.5 text-[10.5px] font-semibold ${stockTone(
+            row.quantity,
+          )}`}
+        >
+          {Number(row.quantity) || 0}
+        </span>
+      ),
+    },
+    {
+      key: "actions",
+      header: "",
+      align: "right",
+      render: (row) => (
+        <div className="flex items-center justify-end gap-1.5">
+          <button
+            type="button"
+            onClick={() => handleProductView(row)}
+            className={btnIcon}
+            title="View product"
+            aria-label={`View ${row.productName}`}
+          >
+            <FaEye size={11} />
+          </button>
+          <button
+            type="button"
+            onClick={() => handleImageUpload(row)}
+            className={btnIcon}
+            title="Change image"
+            aria-label={`Change image for ${row.productName}`}
+          >
+            <FaImage size={11} />
+          </button>
+          <button
+            type="button"
+            onClick={() => handleEdit(row)}
+            className={btnIcon}
+            title="Edit product"
+            aria-label={`Edit ${row.productName}`}
+          >
+            <FaEdit size={11} />
+          </button>
+          <button
+            type="button"
+            onClick={() => handleDelete(row)}
+            className={`${btnIcon} hover:border-red-300 hover:text-red-600`}
+            title="Delete product"
+            aria-label={`Delete ${row.productName}`}
+          >
+            <FaTrashAlt size={11} />
+          </button>
+        </div>
+      ),
+    },
+  ];
 
   return (
     <div>
-      <div className='pt-6 pb-10 flex justify-end'>
+      <PageHeader
+        eyebrow="Catalog"
+        title={isAdmin ? "All products" : "My products"}
+        description={
+          isAdmin
+            ? "Store ki poori catalogue — add, edit, image aur stock manage karein."
+            : "Aapke products aur unka stock."
+        }
+      >
         <button
+          type="button"
           onClick={() => setOpenAddModal(true)}
-          className='bg-custom-blue hover:bg-blue-800 text-white font-semibold py-2 px-4 flex items-center gap-2 rounded-md shadow-md transition-colors hover:text-slate-300 duration-300'>
-          <MdAddShoppingCart className='text-xl' />
-          Add Product
+          className={btnPrimary}
+        >
+          <FaPlus size={10} /> Add product
         </button>
-      </div>
+      </PageHeader>
 
-      {!emptyProduct && (
-        <h1 className='text-slate-800 text-3xl text-center font-bold pb-6 uppercase'>
-          {isAdmin ? "All Products" : "My Products"}
-        </h1>
-      )}
-      {isLoading ? (
-        <Loader />
+      {errorMessage && !isLoading ? (
+        <InlineError message={errorMessage} />
       ) : (
-        <>
-        {emptyProduct ? (
-          <div className='flex flex-col items-center justify-center text-gray-600 py-10'>
-            <FaBoxOpen size={50} className='mb-3'/>
-            <h2 className='text-2xl font-semibold'>
-              No products created yet  
-            </h2>
-          </div>
-        ) : (
-          <div className='max-w-full'>
-            <DataGrid
-                      className='w-full'
-                      rows={tableRecords}
-                      columns={adminProductTableColumn(
-                        handleEdit,
-                        handleDelete,
-                        handleImageUpload,
-                        handleProductView)}
-                      paginationMode='server'
-                      rowCount={pagination?.totalElements || 0} 
-                      initialState={{
-                        pagination: {
-                          paginationModel: {
-                            pageSize: pagination?.pageSize || 10,
-                              page: currentPage - 1,
-                          },
-                        },
-                      }}
-                      onPaginationModelChange={handlePaginationChange}
-                      disableRowSelectionOnClick
-                      disableColumnResize
-                      pageSizeOptions={[pagination?.pageSize || 10]}
-                      pagination
-                      paginationOptions={{
-                          showFirstButton: true,
-                          showLastButton: true,
-                          hideNextButton: currentPage === pagination?.totalPages,
-                        }}
-                  />
-          </div>
-        )}
-        </>
+        <AdminTable
+          columns={columns}
+          rows={rows}
+          loading={isLoading && rows.length === 0}
+          empty={
+            <EmptyState
+              Icon={FaBoxOpen}
+              title="No products yet"
+              description="Add product se apni pehli listing banayein."
+              action={
+                <button
+                  type="button"
+                  onClick={() => setOpenAddModal(true)}
+                  className={btnPrimary}
+                >
+                  <FaPlus size={10} /> Add product
+                </button>
+              }
+            />
+          }
+          footer={
+            rows.length > 0 ? (
+              <Pagination
+                page={pagination?.pageNumber ?? 0}
+                totalPages={pagination?.totalPages ?? 0}
+                totalElements={pagination?.totalElements ?? 0}
+                pageSize={pagination?.pageSize || 12}
+                onChange={goToPage}
+              />
+            ) : null
+          }
+        />
       )}
 
       <Modal
         open={openUpdateModal || openAddModal}
         setOpen={openUpdateModal ? setOpenUpdateModal : setOpenAddModal}
-        title={openUpdateModal ? "Update Product" : "Add Product"}>
-          <AddProductForm 
-            setOpen={openUpdateModal ? setOpenUpdateModal : setOpenAddModal}
-            product={selectedProduct}
-            update={openUpdateModal}/>
-    </Modal>
+        title={openUpdateModal ? "Update product" : "Add product"}
+      >
+        <AddProductForm
+          setOpen={openUpdateModal ? setOpenUpdateModal : setOpenAddModal}
+          product={selectedProduct}
+          update={openUpdateModal}
+        />
+      </Modal>
 
-    <Modal
-      open={openImageUploadModal}
-      setOpen={setOpenImageUploadModal}
-      title="Add Product Image">
-        <ImageUploadForm 
+      <Modal
+        open={openImageUploadModal}
+        setOpen={setOpenImageUploadModal}
+        title="Add product image"
+      >
+        <ImageUploadForm
           setOpen={setOpenImageUploadModal}
           product={selectedProduct}
-          />
-    </Modal>
+        />
+      </Modal>
 
-    <DeleteModal
-      open={openDeleteModal}
-      setOpen={setOpenDeleteModal}
-      loader={loader}
-      title="Delete Product"
-      onDeleteHandler={onDeleteHandler} />
+      <DeleteModal
+        open={openDeleteModal}
+        setOpen={setOpenDeleteModal}
+        loader={loader}
+        title="Delete product"
+        onDeleteHandler={onDeleteHandler}
+      />
 
-      <ProductViewModal 
+      <ProductViewModal
         open={openProductViewModal}
         setOpen={setOpenProductViewModal}
-        product={selectedProduct}
+        product={{
+          ...selectedProduct,
+          image: selectedProduct?.image
+            ? imageUrl(selectedProduct.image)
+            : undefined,
+        }}
         isAvailable={selectedProduct?.quantity > 0}
-        addToCartHandler={(cartItem) => addToCartHandler(cartItem)}
+        addToCartHandler={(cartItem) => dispatch(addToCart(cartItem, 1, toast))}
       />
     </div>
-  )
-}
+  );
+};
 
-export default AdminProducts
+export default AdminProducts;

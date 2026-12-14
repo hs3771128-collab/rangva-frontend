@@ -37,42 +37,42 @@ const AddCategoryForm = ({ setOpen, open, category, update = false }) => {
     if (update && category) {
       setValue("categoryName", category?.categoryName);
     }
-  }, [update, category]);
+  }, [update, category, setValue]);
 
   return (
-    <div className="py-5 relative h-full ">
+    <div className="py-2">
       <form
-        className="space-y-4 "
+        className="space-y-5"
         onSubmit={handleSubmit(addNewCategoryHandler)}
       >
-        <div className="flex md:flex-row flex-col gap-4 w-full ">
+        <div className="flex md:flex-row flex-col gap-4 w-full">
           <InputField
-            label="Category Name"
+            label="Category name"
             required
             id="categoryName"
             type="text"
             message="This field is required*"
-            placeholder="Category Name"
+            placeholder="e.g. Women, Skincare, Footwear"
             register={register}
             errors={errors}
           />
         </div>
 
-        <div className="flex  w-full justify-between items-center absolute bottom-14">
+        <div className="flex w-full items-center justify-end gap-2 border-t border-line pt-4">
           <button
             disabled={open}
             onClick={() => setOpen(false)}
             type="button"
-            className={`border border-borderColor rounded-[5px] font-metropolis  text-textColor py-[10px] px-4 text-sm font-medium`}
+            className="inline-flex h-10 items-center justify-center rounded-lg border border-line bg-white px-4 text-[11.5px] font-semibold uppercase tracking-[0.1em] text-ink transition-colors hover:border-ink disabled:opacity-50"
           >
             Cancel
           </button>
           <button
             disabled={open}
             type="submit"
-            className={`font-metropolis rounded-[5px]  bg-custom-blue hover:bg-blue-800 text-white  py-[10px] px-4 text-sm font-medium`}
+            className="inline-flex h-10 items-center justify-center rounded-lg bg-ink px-4 text-[11.5px] font-semibold uppercase tracking-[0.1em] text-white transition-colors hover:bg-terra disabled:opacity-50"
           >
-            {open ? "Loading.." : update ? "Update" : "Save"}
+            {open ? "Saving..." : update ? "Update" : "Save"}
           </button>
         </div>
       </form>

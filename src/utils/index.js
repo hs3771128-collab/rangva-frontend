@@ -1,9 +1,53 @@
-import { FaBoxOpen, FaHome, FaShoppingCart, FaStore, FaThList } from "react-icons/fa";
+import {
+  FaBoxOpen,
+  FaChartBar,
+  FaCog,
+  FaCreditCard,
+  FaHistory,
+  FaHome,
+  FaShoppingCart,
+  FaStar,
+  FaStore,
+  FaThList,
+  FaUsers,
+} from "react-icons/fa";
+
+/** Platform owner role. It inherits every lower role on the backend. */
+export const SUPER_ADMIN_ROLE = "ROLE_SUPER_ADMIN";
+
+export const hasRole = (user, role) =>
+  Boolean(user?.roles?.includes(role));
+
+/** True for both ROLE_ADMIN and ROLE_SUPER_ADMIN. */
+export const hasAdminAccess = (user) =>
+  hasRole(user, "ROLE_ADMIN") || hasRole(user, SUPER_ADMIN_ROLE);
+
+export const isSuperAdmin = (user) => hasRole(user, SUPER_ADMIN_ROLE);
+
+/**
+ * Admin APIs should be used in the administration console only. A Super Admin
+ * who switches to /seller must stay on the seller endpoints, exactly like a
+ * normal seller, so the operating modes remain separate.
+ */
+export const isAdminConsole = (user, pathname = window.location.pathname) =>
+  hasAdminAccess(user) && !String(pathname).startsWith("/seller");
 
 // An empty value means "same origin": the API is served under /api on the
 // same host (useful when the storefront and API share one domain).
 const API = import.meta.env.VITE_BACK_END_URL ?? "http://localhost:8080";
-export const imageUrl = (fileName) => `${API}/images/${fileName}`;
+
+/**
+ * The public product API returns bare file names while the admin API returns
+ * absolute URLs. Accept both so <img> tags never end up with a double prefix.
+ */
+export const imageUrl = (fileName) => {
+  if (!fileName) return "";
+  const value = String(fileName);
+  if (/^(https?:)?\/\//i.test(value) || value.startsWith("data:")) {
+    return value;
+  }
+  return `${API}/images/${value}`;
+};
 
 /** Three promo tiles shown under the hero on the home page. */
 export const bannerLists = [
@@ -106,44 +150,108 @@ export const priceBands = [
   { label: "Above Rs. 10,000", min: 10000, max: 999999 },
 ];
 
+/**
+ * Admin console navigation. `group` is used by the sidebar to keep the
+ * console tidy as it grows. `exact` marks the only route that must not match
+ * its children (otherwise /admin would highlight for every page).
+ * `superAdminOnly` items (accounts, finance, audit) never render for a plain
+ * ADMIN — their backend endpoints reject ADMIN too.
+ */
 export const adminNavigation = [
   {
     name: "Dashboard",
     href: "/admin",
     icon: FaHome,
-    current: true
-  }, {
+    group: "Overview",
+    exact: true,
+  },
+  {
+    name: "Reports",
+    href: "/admin/reports",
+    icon: FaChartBar,
+    group: "Overview",
+  },
+  {
     name: "Orders",
     href: "/admin/orders",
-    icon: FaShoppingCart
-  }, {
-    name: "Products",
-    href: "/admin/products",
-    icon: FaBoxOpen
-  }, {
-    name: "Categories",
-    href: "/admin/categories",
-    icon: FaThList
-  }, {
+    icon: FaShoppingCart,
+    group: "Sales",
+  },
+  {
+    name: "Payments",
+    href: "/admin/payments",
+    icon: FaCreditCard,
+    group: "Sales",
+    superAdminOnly: true,
+  },
+  {
     name: "Sellers",
     href: "/admin/sellers",
-    icon: FaStore
-  }
+    icon: FaStore,
+    group: "Sales",
+  },
+  {
+    name: "Users",
+    href: "/admin/users",
+    icon: FaUsers,
+    group: "People",
+    superAdminOnly: true,
+  },
+  {
+    name: "Products",
+    href: "/admin/products",
+    icon: FaBoxOpen,
+    group: "Catalog",
+  },
+  {
+    name: "Categories",
+    href: "/admin/categories",
+    icon: FaThList,
+    group: "Catalog",
+  },
+  {
+    name: "Reviews",
+    href: "/admin/reviews",
+    icon: FaStar,
+    group: "Catalog",
+  },
+  {
+    name: "Audit log",
+    href: "/admin/audit-logs",
+    icon: FaHistory,
+    group: "System",
+    superAdminOnly: true,
+  },
+  {
+    name: "Settings",
+    href: "/admin/settings",
+    icon: FaCog,
+    group: "System",
+  },
 ];
+
+/** Admin menu visible to this user (Super Admin sees the protected modules). */
+export const adminNavigationFor = (user) =>
+  adminNavigation.filter((item) => !item.superAdminOnly || isSuperAdmin(user));
 
 export const sellerNavigation = [
   {
     name: "Dashboard",
     href: "/seller",
     icon: FaHome,
-    current: true
-  }, {
+    group: "Overview",
+    exact: true,
+  },
+  {
     name: "My Products",
     href: "/seller/products",
-    icon: FaBoxOpen
-  }, {
+    icon: FaBoxOpen,
+    group: "Catalog",
+  },
+  {
     name: "Orders",
     href: "/seller/orders",
-    icon: FaShoppingCart
-  }
+    icon: FaShoppingCart,
+    group: "Sales",
+  },
 ];

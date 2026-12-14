@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useSearchParams } from "react-router-dom";
 import { dashboardProductsAction, fetchProducts } from "../store/actions";
+import { isAdminConsole } from "../utils";
 
 const useProductFilter = () => {
   const [searchParams] = useSearchParams();
@@ -38,7 +39,7 @@ const useProductFilter = () => {
 
 export const useDashboardProductFilter = () => {
   const { user } = useSelector((state) => state.auth);
-  const isAdmin = user && user?.roles?.includes("ROLE_ADMIN");
+  const isAdmin = isAdminConsole(user);
 
   const [searchParams] = useSearchParams();
   const dispatch = useDispatch();
